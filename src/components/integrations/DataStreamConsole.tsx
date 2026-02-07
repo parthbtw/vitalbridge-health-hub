@@ -8,12 +8,19 @@ interface LogEntry {
   id: string;
   timestamp: string;
   source: string;
-  message: string;
-  type: 'data' | 'sync' | 'info';
+  type: 'data' | 'sync' | 'info' | 'system';
+  payload: {
+    label: string;
+    value: string | number;
+    unit?: string;
+  }[];
+  latency?: number;
 }
 
 interface DataStreamConsoleProps {
   connectedDevices: string[];
+  privacyMode?: boolean;
+  onSyncTriggered?: boolean;
 }
 
 const generateLogEntry = (source: string): LogEntry => {
@@ -21,29 +28,82 @@ const generateLogEntry = (source: string): LogEntry => {
   const timestamp = now.toLocaleTimeString('en-US', { hour12: false });
   const id = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
   
-  const logTypes: Array<{ type: LogEntry['type']; message: string }> = [
-    { type: 'data', message: `Packet Received: { bpm: ${60 + Math.floor(Math.random() * 40)}, spo2: ${95 + Math.floor(Math.random() * 5)}, status: 'nominal' }` },
-    { type: 'sync', message: `Syncing... OK (${10 + Math.floor(Math.random() * 50)}ms)` },
-    { type: 'data', message: `Sleep Data: { duration: ${6 + Math.random() * 2}h, deep: ${1 + Math.random()}h, rem: ${1.5 + Math.random()}h }` },
-    { type: 'info', message: `Connection stable. Latency: ${5 + Math.floor(Math.random() * 20)}ms` },
-    { type: 'data', message: `Activity: { steps: ${Math.floor(Math.random() * 500)}, calories: ${Math.floor(Math.random() * 50)}, active_min: ${Math.floor(Math.random() * 10)} }` },
+  const logTemplates: Array<{ type: LogEntry['type']; payload: LogEntry['payload']; latency?: number }> = [
+    { 
+      type: 'data', 
+      payload: [
+        { label: 'bpm', value: 60 + Math.floor(Math.random() * 40) },
+        { label: 'spo2', value: 95 + Math.floor(Math.random() * 5), unit: '%' },
+        { label: 'status', value: 'nominal' },
+      ],
+      latency: 10 + Math.floor(Math.random() * 30),
+    },
+    { 
+      type: 'sync', 
+      payload: [
+        { label: 'status', value: 'OK' },
+      ],
+      latency: 10 + Math.floor(Math.random() * 50),
+    },
+    { 
+      type: 'data', 
+      payload: [
+        { label: 'duration', value: (6 + Math.random() * 2).toFixed(1), unit: 'h' },
+        { label: 'deep', value: (1 + Math.random()).toFixed(1), unit: 'h' },
+        { label: 'rem', value: (1.5 + Math.random()).toFixed(1), unit: 'h' },
+      ],
+    },
+    { 
+      type: 'info', 
+      payload: [
+        { label: 'connection', value: 'stable' },
+      ],
+      latency: 5 + Math.floor(Math.random() * 20),
+    },
+    { 
+      type: 'data', 
+      payload: [
+        { label: 'steps', value: Math.floor(Math.random() * 500) },
+        { label: 'calories', value: Math.floor(Math.random() * 50), unit: 'kcal' },
+        { label: 'active_min', value: Math.floor(Math.random() * 10), unit: 'min' },
+      ],
+    },
   ];
   
-  const selected = logTypes[Math.floor(Math.random() * logTypes.length)];
+  const selected = logTemplates[Math.floor(Math.random() * logTemplates.length)];
   
   return {
     id,
     timestamp,
     source,
-    message: selected.message,
     type: selected.type,
+    payload: selected.payload,
+    latency: selected.latency,
   };
 };
 
-export function DataStreamConsole({ connectedDevices }: DataStreamConsoleProps) {
+const createSystemLog = (message: string): LogEntry => {
+  const now = new Date();
+  return {
+    id: `${Date.now()}-system`,
+    timestamp: now.toLocaleTimeString('en-US', { hour12: false }),
+    source: 'SYSTEM',
+    type: 'system',
+    payload: [{ label: 'message', value: message }],
+  };
+};
+
+export function DataStreamConsole({ connectedDevices, privacyMode = false, onSyncTriggered = false }: DataStreamConsoleProps) {
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const isActive = connectedDevices.length > 0;
+
+  // Handle sync triggered
+  useEffect(() => {
+    if (onSyncTriggered && isActive) {
+      setLogs((prev) => [...prev, createSystemLog('Manual Batch Retrieval Initiated...')]);
+    }
+  }, [onSyncTriggered, isActive]);
 
   useEffect(() => {
     if (!isActive) {
@@ -73,17 +133,64 @@ export function DataStreamConsole({ connectedDevices }: DataStreamConsoleProps) 
     }
   }, [logs]);
 
-  const getTypeColor = (type: LogEntry['type']) => {
-    switch (type) {
-      case 'data':
-        return 'text-emerald-400';
-      case 'sync':
-        return 'text-cyan-400';
-      case 'info':
-        return 'text-yellow-400';
-      default:
-        return 'text-emerald-400';
+  const maskValue = (value: string | number): string => {
+    if (privacyMode && typeof value === 'number') return '***';
+    if (privacyMode && typeof value === 'string' && !isNaN(parseFloat(value))) return '***';
+    return String(value);
+  };
+
+  const renderPayload = (log: LogEntry) => {
+    if (log.type === 'system') {
+      return <span className="text-amber-400">{log.payload[0].value}</span>;
     }
+
+    if (log.type === 'sync') {
+      return (
+        <>
+          <span className="text-slate-400">Syncing... </span>
+          <span className="text-emerald-400">OK</span>
+          {log.latency && (
+            <span className="text-amber-400"> ({log.latency}ms)</span>
+          )}
+        </>
+      );
+    }
+
+    if (log.type === 'info') {
+      return (
+        <>
+          <span className="text-slate-400">Connection </span>
+          <span className="text-emerald-400">stable</span>
+          {log.latency && (
+            <>
+              <span className="text-slate-400">. Latency: </span>
+              <span className="text-amber-400">{log.latency}ms</span>
+            </>
+          )}
+        </>
+      );
+    }
+
+    // Data type
+    return (
+      <>
+        <span className="text-slate-400">{'{ '}</span>
+        {log.payload.map((item, idx) => (
+          <span key={item.label}>
+            <span className="text-slate-400">{item.label}: </span>
+            <span className="text-emerald-400">
+              {maskValue(item.value)}
+              {item.unit && !privacyMode && ` ${item.unit}`}
+            </span>
+            {idx < log.payload.length - 1 && <span className="text-slate-400">, </span>}
+          </span>
+        ))}
+        <span className="text-slate-400">{' }'}</span>
+        {log.latency && (
+          <span className="text-amber-400 ml-2">↳ {log.latency}ms</span>
+        )}
+      </>
+    );
   };
 
   return (
@@ -93,20 +200,30 @@ export function DataStreamConsole({ connectedDevices }: DataStreamConsoleProps) 
           <div className="flex items-center gap-2">
             <Terminal className="h-4 w-4 text-emerald-400" />
             <CardTitle className="text-sm font-medium text-slate-200">
-              Incoming Data Stream (WebSocket)
+              Real-Time WebSocket Ingestion
             </CardTitle>
           </div>
-          <Badge 
-            variant="outline" 
-            className={`text-xs border-0 ${isActive ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-500'}`}
-          >
-            <Wifi className={`h-3 w-3 mr-1 ${isActive ? 'animate-pulse' : ''}`} />
-            {isActive ? 'LIVE' : 'OFFLINE'}
-          </Badge>
+          <div className="flex items-center gap-2">
+            {privacyMode && (
+              <Badge 
+                variant="outline" 
+                className="text-xs border-0 bg-amber-500/20 text-amber-400"
+              >
+                PII MASKED
+              </Badge>
+            )}
+            <Badge 
+              variant="outline" 
+              className={`text-xs border-0 ${isActive ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-500'}`}
+            >
+              <Wifi className={`h-3 w-3 mr-1 ${isActive ? 'animate-pulse' : ''}`} />
+              {isActive ? 'LIVE' : 'OFFLINE'}
+            </Badge>
+          </div>
         </div>
       </CardHeader>
       <CardContent className="p-0">
-        <ScrollArea className="h-64" ref={scrollRef}>
+        <ScrollArea className="h-72" ref={scrollRef}>
           <div className="p-4 font-mono text-xs space-y-1">
             {!isActive ? (
               <p className="text-slate-600 italic">
@@ -116,8 +233,10 @@ export function DataStreamConsole({ connectedDevices }: DataStreamConsoleProps) 
               logs.map((log) => (
                 <div key={log.id} className="flex gap-2 leading-relaxed">
                   <span className="text-slate-600 shrink-0">[{log.timestamp}]</span>
-                  <span className="text-primary shrink-0">&lt;{log.source}&gt;</span>
-                  <span className={getTypeColor(log.type)}>{log.message}</span>
+                  <span className={`shrink-0 ${log.type === 'system' ? 'text-amber-400' : 'text-cyan-400'}`}>
+                    &lt;{log.source}&gt;
+                  </span>
+                  <span className="flex-1">{renderPayload(log)}</span>
                 </div>
               ))
             )}
