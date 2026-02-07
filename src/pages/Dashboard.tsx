@@ -1,9 +1,13 @@
-import { Droplets, Moon, AlertCircle, Heart } from 'lucide-react';
+import { Droplets, Heart, AlertCircle } from 'lucide-react';
 import { MetricCard } from '@/components/dashboard/MetricCard';
 import { RealTimeChart } from '@/components/dashboard/RealTimeChart';
 import { SimulationPanel } from '@/components/dashboard/SimulationPanel';
 import { VitalityGauge } from '@/components/dashboard/VitalityGauge';
 import { TrendForecast } from '@/components/dashboard/TrendForecast';
+import { BloodPressureCard } from '@/components/dashboard/BloodPressureCard';
+import { TemperatureCard } from '@/components/dashboard/TemperatureCard';
+import { HRVCard } from '@/components/dashboard/HRVCard';
+import { RespirationCard } from '@/components/dashboard/RespirationCard';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useHealthData } from '@/hooks/useHealthData';
 
@@ -11,21 +15,53 @@ export default function Dashboard() {
   const { data, latestReading, isLoading } = useHealthData(20);
 
   // Derive status from latest reading
-  const heartRateStatus = latestReading?.status === 'Alert' ? 'alert' : 'normal';
+  const heartRateStatus = latestReading?.status === 'Alert' || latestReading?.status?.includes('CRITICAL') ? 'alert' : 'normal';
+
+  // Check if it's a critical situation (heat stroke, etc.)
+  const isCritical = latestReading?.status?.includes('CRITICAL');
 
   return (
     <div className="space-y-6">
       {/* Page header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">Overview</h1>
-        <p className="text-muted-foreground">Your health metrics at a glance</p>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">Clinical Overview</h1>
+        <p className="text-muted-foreground">Multi-Parameter Patient Monitor</p>
       </div>
 
-      {/* Vitality Score + Metric cards */}
+      {/* Critical Alert Banner */}
+      {isCritical && (
+        <div className="rounded-xl border-2 border-destructive bg-destructive/10 p-4 animate-pulse">
+          <div className="flex items-center gap-3">
+            <AlertCircle className="h-6 w-6 text-destructive" />
+            <div>
+              <p className="font-bold text-destructive">{latestReading?.status}</p>
+              <p className="text-sm text-destructive/80">Immediate medical attention required</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Vitality Score + Clinical Grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {/* Vitality Gauge spans 2 columns */}
+        {/* Vitality Gauge spans full width on mobile, 1 col on larger */}
         <VitalityGauge />
         
+        {/* Blood Pressure Card - Hemodynamics */}
+        <BloodPressureCard
+          systolic={(latestReading as any)?.systolic_bp ?? null}
+          diastolic={(latestReading as any)?.diastolic_bp ?? null}
+          isLoading={isLoading}
+        />
+
+        {/* Temperature Card - Critical for Dubai heat */}
+        <TemperatureCard
+          temperature={(latestReading as any)?.body_temp ?? null}
+          isLoading={isLoading}
+        />
+      </div>
+
+      {/* Second row of clinical metrics */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {/* Heart Rate card */}
         <MetricCard
           title="Heart Rate"
@@ -48,6 +84,19 @@ export default function Dashboard() {
           statusLabel={latestReading?.spo2 ? (Number(latestReading.spo2) >= 95 ? 'Excellent' : 'Low') : 'N/A'}
           isLoading={isLoading}
           isLive={!!latestReading}
+        />
+
+        {/* HRV Card - Stress Analysis */}
+        <HRVCard
+          hrv={(latestReading as any)?.hrv ?? null}
+          historicalHrv={data.map((d: any) => d.hrv).filter(Boolean)}
+          isLoading={isLoading}
+        />
+
+        {/* Respiration Rate Card */}
+        <RespirationCard
+          rate={(latestReading as any)?.respiration_rate ?? null}
+          isLoading={isLoading}
         />
       </div>
 
@@ -87,9 +136,9 @@ export default function Dashboard() {
             </div>
           ) : (
             <div className="space-y-2">
-              {data.filter(log => log.status === 'Alert').length > 0 ? (
+              {data.filter(log => log.status === 'Alert' || log.status?.includes('CRITICAL')).length > 0 ? (
                 data
-                  .filter(log => log.status === 'Alert')
+                  .filter(log => log.status === 'Alert' || log.status?.includes('CRITICAL'))
                   .slice(-3)
                   .reverse()
                   .map((alert) => (
@@ -103,7 +152,7 @@ export default function Dashboard() {
                         </div>
                         <div>
                           <p className="text-sm font-medium text-foreground">
-                            High Heart Rate Detected
+                            {alert.status?.includes('CRITICAL') ? alert.status : 'High Heart Rate Detected'}
                           </p>
                           <p className="text-xs text-muted-foreground">
                             {alert.bpm} BPM • {new Date(alert.created_at).toLocaleTimeString()}
