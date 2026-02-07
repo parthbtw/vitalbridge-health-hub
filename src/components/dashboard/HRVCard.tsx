@@ -1,5 +1,5 @@
 import { Activity } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { useMemo } from 'react';
 
@@ -40,21 +40,21 @@ export function HRVCard({ hrv, historicalHrv = [], isLoading }: HRVCardProps) {
       "rounded-xl shadow-card transition-all duration-300",
       isHighStress && "border-2 border-amber-500"
     )}>
-      <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">
-          Heart Rate Variability
-        </CardTitle>
-        <div className={cn(
-          "flex h-8 w-8 items-center justify-center rounded-full",
-          isHighStress ? "bg-amber-500/20" : "bg-primary/10"
-        )}>
-          <Activity className={cn(
-            "h-4 w-4",
-            isHighStress ? "text-amber-500" : "text-primary"
-          )} />
+      <CardContent className="p-6">
+        {/* Standardized Header: Title + Icon (HRV is derived, not truly "live" like HR) */}
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <p className="text-sm font-medium text-muted-foreground truncate">Heart Rate Variability</p>
+          <div className={cn(
+            "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
+            isHighStress ? "bg-amber-500/10" : "bg-primary/10"
+          )}>
+            <Activity className={cn(
+              "h-5 w-5",
+              isHighStress ? "text-amber-500" : "text-primary"
+            )} />
+          </div>
         </div>
-      </CardHeader>
-      <CardContent>
+
         {isLoading ? (
           <div className="space-y-3">
             <div className="h-10 w-20 rounded bg-muted animate-pulse" />
@@ -70,13 +70,13 @@ export function HRVCard({ hrv, historicalHrv = [], isLoading }: HRVCardProps) {
                 )}>
                   {hrv ?? '--'}
                 </span>
-                <span className="text-sm text-muted-foreground">ms</span>
+                <span className="text-lg text-muted-foreground">ms</span>
               </div>
               <div className={cn(
                 "px-2 py-1 rounded-full text-xs font-medium",
-                stressLevel === 'High' && "bg-amber-500/20 text-amber-500",
-                stressLevel === 'Moderate' && "bg-yellow-500/20 text-yellow-600",
-                stressLevel === 'Low' && "bg-green-500/20 text-green-600",
+                stressLevel === 'High' && "bg-amber-500/10 text-amber-500",
+                stressLevel === 'Moderate' && "bg-yellow-500/10 text-yellow-600",
+                stressLevel === 'Low' && "bg-green-500/10 text-green-600",
                 stressLevel === 'Unknown' && "bg-muted text-muted-foreground"
               )}>
                 Stress: {stressLevel}
@@ -93,7 +93,7 @@ export function HRVCard({ hrv, historicalHrv = [], isLoading }: HRVCardProps) {
                 <path
                   d={sparklinePath}
                   fill="none"
-                  stroke={isHighStress ? 'hsl(var(--amber-500, 38 92% 50%))' : 'hsl(var(--primary))'}
+                  stroke={isHighStress ? '#f59e0b' : 'hsl(var(--primary))'}
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"

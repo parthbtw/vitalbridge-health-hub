@@ -1,5 +1,5 @@
 import { Heart } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
 interface BloodPressureCardProps {
@@ -10,7 +10,6 @@ interface BloodPressureCardProps {
 
 export function BloodPressureCard({ systolic, diastolic, isLoading }: BloodPressureCardProps) {
   // Calculate Mean Arterial Pressure (MAP)
-  // MAP = Diastolic + 1/3(Systolic - Diastolic)
   const map = systolic && diastolic 
     ? Math.round(diastolic + (systolic - diastolic) / 3)
     : null;
@@ -18,8 +17,8 @@ export function BloodPressureCard({ systolic, diastolic, isLoading }: BloodPress
   // Determine status based on BP values
   const getStatus = () => {
     if (!systolic || !diastolic) return 'normal';
-    if (systolic < 90 || diastolic < 60) return 'low'; // Hypotension
-    if (systolic >= 140 || diastolic >= 90) return 'high'; // Hypertension
+    if (systolic < 90 || diastolic < 60) return 'low';
+    if (systolic >= 140 || diastolic >= 90) return 'high';
     return 'normal';
   };
 
@@ -31,25 +30,25 @@ export function BloodPressureCard({ systolic, diastolic, isLoading }: BloodPress
       status === 'low' && "border-2 border-amber-500 animate-pulse",
       status === 'high' && "border-2 border-destructive animate-pulse"
     )}>
-      <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">
-          Blood Pressure
-        </CardTitle>
-        <div className={cn(
-          "flex h-8 w-8 items-center justify-center rounded-full",
-          status === 'normal' && "bg-primary/10",
-          status === 'low' && "bg-amber-500/20",
-          status === 'high' && "bg-destructive/20"
-        )}>
-          <Heart className={cn(
-            "h-4 w-4",
-            status === 'normal' && "text-primary",
-            status === 'low' && "text-amber-500",
-            status === 'high' && "text-destructive"
-          )} />
+      <CardContent className="p-6">
+        {/* Standardized Header: Title + Icon (BP is spot-check, not live streaming) */}
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <p className="text-sm font-medium text-muted-foreground truncate">Blood Pressure</p>
+          <div className={cn(
+            "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
+            status === 'normal' && "bg-primary/10",
+            status === 'low' && "bg-amber-500/10",
+            status === 'high' && "bg-destructive/10"
+          )}>
+            <Heart className={cn(
+              "h-5 w-5",
+              status === 'normal' && "text-primary",
+              status === 'low' && "text-amber-500",
+              status === 'high' && "text-destructive"
+            )} />
+          </div>
         </div>
-      </CardHeader>
-      <CardContent>
+
         {isLoading ? (
           <div className="space-y-2">
             <div className="h-12 w-32 rounded bg-muted animate-pulse" />
@@ -66,7 +65,7 @@ export function BloodPressureCard({ systolic, diastolic, isLoading }: BloodPress
               )}>
                 {systolic ?? '--'}/{diastolic ?? '--'}
               </span>
-              <span className="text-sm text-muted-foreground">mmHg</span>
+              <span className="text-lg text-muted-foreground">mmHg</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground">
