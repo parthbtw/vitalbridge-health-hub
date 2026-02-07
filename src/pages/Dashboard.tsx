@@ -26,13 +26,25 @@ export default function Dashboard() {
         {/* Vitality Gauge spans 2 columns */}
         <VitalityGauge />
         
-        {/* Other metric cards */}
+        {/* Heart Rate card */}
+        <MetricCard
+          title="Heart Rate"
+          value={latestReading?.bpm ?? '--'}
+          unit="BPM"
+          icon={Heart}
+          status={heartRateStatus}
+          statusLabel={heartRateStatus === 'alert' ? 'High' : 'Normal'}
+          isLoading={isLoading}
+          isLive={!!latestReading}
+        />
+        
+        {/* SpO2 card */}
         <MetricCard
           title="Blood Oxygen (SpO2)"
           value={latestReading?.spo2 ?? '--'}
           unit="%"
           icon={Droplets}
-          status={heartRateStatus}
+          status={latestReading?.spo2 && Number(latestReading.spo2) < 95 ? 'alert' : 'normal'}
           statusLabel={latestReading?.spo2 ? (Number(latestReading.spo2) >= 95 ? 'Excellent' : 'Low') : 'N/A'}
           isLoading={isLoading}
           isLive={!!latestReading}
