@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Zap, Bot } from 'lucide-react';
+import { Zap, Bot, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -9,6 +9,8 @@ import { VitalsContext } from '@/components/guardian/VitalsContext';
 import { WeatherWidget } from '@/components/guardian/WeatherWidget';
 import { SuggestedQuestions } from '@/components/guardian/SuggestedQuestions';
 import { useHealthData } from '@/hooks/useHealthData';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
 
 interface Message {
   id: string;
@@ -18,10 +20,11 @@ interface Message {
 }
 
 export default function Guardian() {
-  const { latestReading, isLoading } = useHealthData(20);
+  const { data: healthData, latestReading, isLoading } = useHealthData(20);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isThinking, setIsThinking] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
 
   // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
@@ -38,57 +41,69 @@ export default function Guardian() {
       timestamp: new Date(),
     };
     setMessages((prev) => [...prev, newMessage]);
+    return newMessage;
   };
 
-  const handleRunAnalysis = async () => {
-    setIsAnalyzing(true);
-    
-    // Add user action message
-    addMessage('user', '⚡ Run Health Analysis');
-    
-    // Simulate AI processing delay
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+  const callKimiAI = async (query: string) => {
+    setIsThinking(true);
 
-    // Generate response based on current health data
-    let response: string;
-    
-    if (!latestReading) {
-      response = "I don't have any health data to analyze yet. Please ensure your wearable device is connected and syncing data.";
-    } else if (latestReading.status === 'Alert' || latestReading.bpm > 100) {
-      response = `⚠️ **Alert Detected**\n\nI noticed a spike to **${latestReading.bpm} BPM** just now. Your SpO2 is at ${latestReading.spo2 ?? 'N/A'}%.\n\nGiven the Dubai heat index today (41°C with high humidity), I recommend:\n\n1. **Find shade immediately** - Move to an air-conditioned space\n2. **Hydrate** - Drink cool water slowly\n3. **Rest** - Avoid physical exertion for the next 30 minutes\n4. **Monitor** - If symptoms persist, contact your emergency contact\n\nI'm continuing to monitor your vitals in real-time.`;
-    } else {
-      response = `✅ **All Clear**\n\nI've analyzed your latest vitals:\n\n• **Heart Rate:** ${latestReading.bpm} BPM (Normal range)\n• **SpO2:** ${latestReading.spo2 ?? 'N/A'}% (Healthy)\n• **Status:** Stable\n\nKeep up the good work! Remember to stay hydrated in the Dubai heat today. I'll alert you immediately if anything changes.`;
-    }
+    try {
+      // Get the last 10 readings for context
+      const context = healthData.slice(-10).map(log => ({
+        id: log.id,
+        bpm: log.bpm,
+        spo2: log.spo2,
+        status: log.status,
+        created_at: log.created_at,
+      }));
 
-    addMessage('assistant', response);
-    setIsAnalyzing(false);
-  };
+      // Build conversation history for context
+      const conversationHistory = messages.slice(-10).map(msg => ({
+        role: msg.role,
+        content: msg.content,
+      }));
 
-  const handleSendMessage = (message: string) => {
-    addMessage('user', message);
-    
-    // Simulate AI response
-    setTimeout(() => {
-      let response: string;
-      
-      if (message.toLowerCase().includes('heart')) {
-        const bpm = latestReading?.bpm ?? 'unknown';
-        const status = latestReading?.status ?? 'unknown';
-        response = `Your current heart rate is **${bpm} BPM** and status is **${status}**. ${
-          status === 'Alert' 
-            ? 'I notice your heart rate is elevated. Would you like me to run a full analysis?' 
-            : 'Everything looks healthy! Your resting heart rate is within normal range.'
-        }`;
-      } else if (message.toLowerCase().includes('stress')) {
-        response = `Based on your heart rate variability patterns, your stress levels appear to be **${latestReading?.bpm && latestReading.bpm > 90 ? 'elevated' : 'moderate'}**. \n\nTip: Try the 4-7-8 breathing technique: inhale for 4 seconds, hold for 7, exhale for 8. This can help activate your parasympathetic nervous system.`;
-      } else if (message.toLowerCase().includes('dizzy')) {
-        response = `If you're feeling dizzy, here's what I recommend:\n\n1. **Sit or lie down immediately** to prevent falls\n2. **Hydrate** - Drink water slowly\n3. **Check your vitals** - Your current readings show ${latestReading?.bpm ?? '--'} BPM\n4. **Cool down** - Given it's 41°C in Dubai, heat may be a factor\n\nIf dizziness persists for more than 15 minutes or is accompanied by chest pain, please seek medical attention.`;
-      } else {
-        response = `I understand you're asking about "${message.slice(0, 50)}..."\n\nBased on your current vitals (${latestReading?.bpm ?? '--'} BPM, SpO2 ${latestReading?.spo2 ?? '--'}%), everything appears stable. Would you like me to run a comprehensive health analysis?`;
+      console.log('Calling guardian-chat with:', { query, contextLength: context.length });
+
+      const { data, error } = await supabase.functions.invoke('guardian-chat', {
+        body: {
+          query,
+          context,
+          conversationHistory,
+        },
+      });
+
+      if (error) {
+        console.error('Edge function error:', error);
+        throw new Error(error.message || 'Failed to get AI response');
       }
-      
-      addMessage('assistant', response);
-    }, 1000);
+
+      if (data?.reply) {
+        addMessage('assistant', data.reply);
+      } else {
+        throw new Error('No reply from AI');
+      }
+    } catch (error) {
+      console.error('Kimi AI error:', error);
+      toast({
+        title: 'Connection Error',
+        description: 'Could not reach Kimi. Please try again.',
+        variant: 'destructive',
+      });
+      addMessage('assistant', "I'm having trouble connecting right now. Please try again in a moment.");
+    } finally {
+      setIsThinking(false);
+    }
+  };
+
+  const handleRunDiagnostics = async () => {
+    addMessage('user', '⚡ Run Kimi Diagnostics');
+    await callKimiAI('Analyze my last 10 heart rate readings and give me a comprehensive risk assessment. Include trends, concerns, and actionable recommendations.');
+  };
+
+  const handleSendMessage = async (message: string) => {
+    addMessage('user', message);
+    await callKimiAI(message);
   };
 
   const handleSuggestedQuestion = (question: string) => {
@@ -108,17 +123,21 @@ export default function Guardian() {
         <CardHeader className="border-b border-border py-3 px-4">
           <div className="flex items-center justify-between">
             <CardTitle className="text-lg font-semibold flex items-center gap-2">
-              <Bot className="h-5 w-5 text-primary" />
-              Guardian AI
+              <div className="relative">
+                <Sparkles className="h-5 w-5 text-primary" />
+                <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-green-500 animate-pulse" />
+              </div>
+              Kimi k2.5
+              <span className="text-xs font-normal text-muted-foreground ml-1">Health AI</span>
             </CardTitle>
             <Button
-              onClick={handleRunAnalysis}
-              disabled={isAnalyzing || isLoading}
+              onClick={handleRunDiagnostics}
+              disabled={isThinking || isLoading}
               size="sm"
               className="rounded-lg gap-1.5"
             >
               <Zap className="h-4 w-4" />
-              {isAnalyzing ? 'Analyzing...' : 'Run Health Analysis'}
+              {isThinking ? 'Analyzing...' : 'Run Kimi Diagnostics'}
             </Button>
           </div>
         </CardHeader>
@@ -139,15 +158,18 @@ export default function Guardian() {
                   />
                 ))
               )}
-              {isAnalyzing && (
+              {isThinking && (
                 <div className="flex gap-3 mb-4">
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                    <Bot className="h-4 w-4" />
+                    <Sparkles className="h-4 w-4" />
                   </div>
-                  <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-md bg-muted px-4 py-2.5">
-                    <span className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: '0ms' }} />
-                    <span className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: '150ms' }} />
-                    <span className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: '300ms' }} />
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-md bg-muted px-4 py-2.5">
+                      <span className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: '0ms' }} />
+                      <span className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: '150ms' }} />
+                      <span className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: '300ms' }} />
+                    </div>
+                    <span className="text-[10px] text-muted-foreground px-1">Kimi is thinking...</span>
                   </div>
                 </div>
               )}
@@ -155,7 +177,7 @@ export default function Guardian() {
           </ScrollArea>
 
           {/* Input Area */}
-          <ChatInput onSend={handleSendMessage} disabled={isAnalyzing} />
+          <ChatInput onSend={handleSendMessage} disabled={isThinking} />
         </CardContent>
       </Card>
 

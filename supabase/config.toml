@@ -1,1 +1,4 @@
 project_id = "zsiwasytvufqmnvgqgda"
+
+[functions.guardian-chat]
+verify_jwt = false

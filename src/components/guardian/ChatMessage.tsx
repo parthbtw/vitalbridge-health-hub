@@ -1,5 +1,6 @@
-import { Bot, User } from 'lucide-react';
+import { Sparkles, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import ReactMarkdown from 'react-markdown';
 
 interface ChatMessageProps {
   role: 'user' | 'assistant';
@@ -19,7 +20,7 @@ export function ChatMessage({ role, content, timestamp }: ChatMessageProps) {
         "flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
         isUser ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
       )}>
-        {isUser ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
+        {isUser ? <User className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
       </div>
       <div className={cn(
         "flex flex-col max-w-[80%]",
@@ -31,7 +32,13 @@ export function ChatMessage({ role, content, timestamp }: ChatMessageProps) {
             ? "bg-primary text-primary-foreground rounded-br-md" 
             : "bg-muted text-foreground rounded-bl-md"
         )}>
-          <p className="whitespace-pre-wrap">{content}</p>
+          {isUser ? (
+            <p className="whitespace-pre-wrap">{content}</p>
+          ) : (
+            <div className="prose prose-sm dark:prose-invert max-w-none prose-p:my-1 prose-ul:my-1 prose-li:my-0.5 prose-headings:my-2">
+              <ReactMarkdown>{content}</ReactMarkdown>
+            </div>
+          )}
         </div>
         {timestamp && (
           <span className="text-[10px] text-muted-foreground mt-1 px-1">
