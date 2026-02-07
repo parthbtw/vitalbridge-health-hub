@@ -13,6 +13,7 @@ interface MetricCardProps {
   trend?: 'up' | 'down' | 'stable';
   trendValue?: string;
   isLoading?: boolean;
+  isLive?: boolean;
 }
 
 const statusColors = {
@@ -31,7 +32,10 @@ export function MetricCard({
   trend,
   trendValue,
   isLoading = false,
+  isLive = false,
 }: MetricCardProps) {
+  const isAlert = status === 'alert';
+
   if (isLoading) {
     return (
       <Card className="overflow-hidden rounded-xl shadow-card">
@@ -50,18 +54,46 @@ export function MetricCard({
   }
 
   return (
-    <Card className="overflow-hidden rounded-xl shadow-card transition-shadow hover:shadow-md">
+    <Card className={cn(
+      "overflow-hidden rounded-xl shadow-card transition-all duration-300 hover:shadow-md",
+      isAlert && "border-2 border-destructive shadow-destructive/20"
+    )}>
       <CardContent className="p-6">
         <div className="flex items-start justify-between">
           <div className="space-y-2">
-            <p className="text-sm font-medium text-muted-foreground">{title}</p>
+            <div className="flex items-center gap-2">
+              <p className="text-sm font-medium text-muted-foreground">{title}</p>
+              {isLive && (
+                <span className="flex items-center gap-1">
+                  <span className="relative flex h-2 w-2">
+                    <span className={cn(
+                      "animate-ping absolute inline-flex h-full w-full rounded-full opacity-75",
+                      isAlert ? "bg-destructive" : "bg-primary"
+                    )}></span>
+                    <span className={cn(
+                      "relative inline-flex rounded-full h-2 w-2",
+                      isAlert ? "bg-destructive" : "bg-primary"
+                    )}></span>
+                  </span>
+                  <span className="text-[10px] text-muted-foreground">LIVE</span>
+                </span>
+              )}
+            </div>
             <div className="flex items-baseline gap-1">
-              <span className="text-3xl font-bold tracking-tight text-foreground">{value}</span>
+              <span className={cn(
+                "text-3xl font-bold tracking-tight transition-colors duration-300",
+                isAlert ? "text-destructive" : "text-foreground"
+              )}>
+                {value}
+              </span>
               {unit && <span className="text-lg text-muted-foreground">{unit}</span>}
             </div>
             <div className="flex items-center gap-2">
               {statusLabel && (
-                <span className={cn('inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium', statusColors[status])}>
+                <span className={cn(
+                  'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium transition-colors duration-300',
+                  statusColors[status]
+                )}>
                   {statusLabel}
                 </span>
               )}
@@ -76,8 +108,16 @@ export function MetricCard({
               )}
             </div>
           </div>
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <Icon className="h-6 w-6" />
+          <div className={cn(
+            "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-colors duration-300",
+            isAlert 
+              ? "bg-destructive/10 text-destructive" 
+              : "bg-primary/10 text-primary"
+          )}>
+            <Icon className={cn(
+              "h-6 w-6 transition-transform",
+              isAlert && "animate-pulse"
+            )} />
           </div>
         </div>
       </CardContent>
