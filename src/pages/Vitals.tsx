@@ -1,31 +1,41 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Activity } from 'lucide-react';
+import { useVitalsData } from '@/hooks/useVitalsData';
+import { VitalsControlBar } from '@/components/vitals/VitalsControlBar';
+import { MasterTimeline } from '@/components/vitals/MasterTimeline';
+import { CircadianHeatmap } from '@/components/vitals/CircadianHeatmap';
+import { AnomalyLog } from '@/components/vitals/AnomalyLog';
 
 export default function Vitals() {
+  const {
+    logs,
+    alerts,
+    heatmapData,
+    isLoading,
+    timeRange,
+    setTimeRange,
+  } = useVitalsData();
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">My Vitals</h1>
-        <p className="text-muted-foreground">Detailed view of your health metrics</p>
-      </div>
+      {/* Header Control Bar */}
+      <VitalsControlBar
+        timeRange={timeRange}
+        onTimeRangeChange={setTimeRange}
+        logs={logs}
+        isLoading={isLoading}
+      />
 
-      <Card className="rounded-xl shadow-card">
-        <CardHeader>
-          <CardTitle className="text-lg font-semibold flex items-center gap-2">
-            <Activity className="h-5 w-5 text-primary" />
-            Vitals History
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex h-64 items-center justify-center rounded-xl bg-muted/50 border border-dashed border-border">
-            <div className="text-center text-muted-foreground">
-              <div className="mb-2 text-4xl opacity-30">📊</div>
-              <p className="text-sm font-medium">Coming Soon</p>
-              <p className="text-xs">Detailed vitals tracking will be available here</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      {/* Master Timeline with Brush zoom */}
+      <MasterTimeline logs={logs} isLoading={isLoading} />
+
+      {/* Circadian Heatmap + Anomaly Log grid */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <CircadianHeatmap data={heatmapData} isLoading={isLoading} />
+        </div>
+        <div className="lg:col-span-1">
+          <AnomalyLog alerts={alerts} isLoading={isLoading} />
+        </div>
+      </div>
     </div>
   );
 }
