@@ -58,11 +58,19 @@ export function useVitalityScore(): UseVitalityScoreReturn {
     }
   }, [user]);
 
-  // Calculate current score from health logs
+  // Calculate current score from health logs (runs whenever healthLogs change, including realtime)
   useEffect(() => {
-    if (!healthLoading && healthLogs) {
+    if (!healthLoading && healthLogs && healthLogs.length > 0) {
       const result = calculateDailyScore(healthLogs);
       setCurrentScore(result);
+      setIsLoading(false);
+    } else if (!healthLoading) {
+      // No logs yet
+      setCurrentScore({
+        score: 100,
+        riskLevel: 'Low',
+        summaryText: 'No health data recorded today. Add readings to get your vitality score.',
+      });
       setIsLoading(false);
     }
   }, [healthLogs, healthLoading]);
