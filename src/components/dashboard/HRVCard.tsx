@@ -1,5 +1,6 @@
 import { Activity } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+import { LiveBadge } from './LiveBadge';
 import { cn } from '@/lib/utils';
 import { useMemo } from 'react';
 
@@ -41,9 +42,12 @@ export function HRVCard({ hrv, historicalHrv = [], isLoading }: HRVCardProps) {
       isHighStress && "border-2 border-amber-500"
     )}>
       <CardContent className="p-6">
-        {/* Standardized Header: Title + Icon (HRV is derived, not truly "live" like HR) */}
+        {/* Standardized Header: Title + Live Badge + Icon */}
         <div className="flex items-center justify-between gap-2 mb-3">
-          <p className="text-sm font-medium text-muted-foreground truncate">Heart Rate Variability</p>
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <p className="text-sm font-medium text-muted-foreground truncate">Heart Rate Variability</p>
+            <LiveBadge isAlert={isHighStress} className="flex-shrink-0" />
+          </div>
           <div className={cn(
             "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
             isHighStress ? "bg-amber-500/10" : "bg-primary/10"
