@@ -102,7 +102,7 @@ export default function Guardian() {
   };
 
   const handleRunDiagnostics = async () => {
-    addMessage('user', '⚡ Run Kimi Diagnostics');
+    addMessage('user', '⚡ Run Guardian Diagnostics');
     await callKimiAI('Analyze my last 10 heart rate readings and give me a comprehensive risk assessment. Include trends, concerns, and actionable recommendations.');
   };
 
