@@ -1,5 +1,6 @@
 import { Thermometer } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import { LiveBadge } from './LiveBadge';
 import { cn } from '@/lib/utils';
 
 interface TemperatureCardProps {
@@ -52,36 +53,36 @@ export function TemperatureCard({ temperature, isLoading }: TemperatureCardProps
     <Card className={cn(
       "rounded-xl shadow-card transition-all duration-300 overflow-hidden relative",
       isCritical && "border-2 border-red-500 animate-pulse",
-      // Subtle gradient background for depth
       "bg-gradient-to-br from-card via-card to-muted/30"
     )}>
-      {/* Ambient glow for critical states */}
       {isCritical && (
         <div className="absolute inset-0 bg-red-500/5 pointer-events-none" />
       )}
       
-      <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">
-          Body Temperature
-        </CardTitle>
-        <div className={cn(
-          "flex h-8 w-8 items-center justify-center rounded-full transition-colors",
-          isCritical && "bg-red-500/20",
-          isFever && "bg-amber-500/20",
-          isHypothermia && "bg-blue-500/20",
-          isNormal && "bg-primary/10"
-        )}>
-          <Thermometer className={cn(
-            "h-4 w-4 transition-colors",
-            isCritical && "text-red-500",
-            isFever && "text-amber-500",
-            isHypothermia && "text-blue-500",
-            isNormal && "text-primary"
-          )} />
+      <CardContent className="p-6">
+        {/* Standardized Header: Title + Live Badge + Icon */}
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <p className="text-sm font-medium text-muted-foreground truncate">Body Temperature</p>
+            <LiveBadge isAlert={isCritical} className="flex-shrink-0" />
+          </div>
+          <div className={cn(
+            "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors",
+            isCritical && "bg-red-500/10",
+            isFever && "bg-amber-500/10",
+            isHypothermia && "bg-blue-500/10",
+            isNormal && "bg-primary/10"
+          )}>
+            <Thermometer className={cn(
+              "h-5 w-5 transition-colors",
+              isCritical && "text-red-500",
+              isFever && "text-amber-500",
+              isHypothermia && "text-blue-500",
+              isNormal && "text-primary"
+            )} />
+          </div>
         </div>
-      </CardHeader>
-      
-      <CardContent>
+        
         {isLoading ? (
           <div className="flex items-center justify-between gap-4">
             <div className="space-y-2">
@@ -101,11 +102,7 @@ export function TemperatureCard({ temperature, isLoading }: TemperatureCardProps
                 )}>
                   {temperature?.toFixed(1) ?? '--'}
                 </span>
-                <span className={cn(
-                  "text-xl font-semibold text-muted-foreground"
-                )}>
-                  °C
-                </span>
+                <span className="text-xl font-semibold text-muted-foreground">°C</span>
               </div>
               <div className={cn(
                 "text-sm font-semibold uppercase tracking-wide",
@@ -141,7 +138,7 @@ export function TemperatureCard({ temperature, isLoading }: TemperatureCardProps
                 
                 {/* Inner track */}
                 <div className="absolute inset-[3px] rounded-full bg-background/80 overflow-hidden">
-                  {/* Gradient fill - uses CSS gradient for smooth teal-to-red transition */}
+                  {/* Gradient fill */}
                   <div 
                     className="absolute bottom-0 left-0 right-0 rounded-full transition-all duration-500 ease-out"
                     style={{ 
@@ -155,14 +152,8 @@ export function TemperatureCard({ temperature, isLoading }: TemperatureCardProps
 
                 {/* Tick marks overlay */}
                 <div className="absolute inset-0 flex flex-col justify-between py-2">
-                  {scaleMarks.map((mark, i) => (
-                    <div 
-                      key={mark}
-                      className={cn(
-                        "w-full flex items-center justify-end pr-1",
-                        i === 0 ? "" : i === scaleMarks.length - 1 ? "" : ""
-                      )}
-                    >
+                  {scaleMarks.map((mark) => (
+                    <div key={mark} className="w-full flex items-center justify-end pr-1">
                       <div className={cn(
                         "h-[1px] bg-border/50",
                         mark === 38 ? "w-3 bg-amber-400/50" : "w-2"
@@ -218,7 +209,6 @@ export function TemperatureCard({ temperature, isLoading }: TemperatureCardProps
                   isHypothermia ? "from-blue-400 to-blue-600" : 
                   "from-primary/80 to-primary"
                 )}>
-                  {/* Glass reflection */}
                   <div className="absolute top-1 left-1 w-2 h-2 rounded-full bg-white/30" />
                 </div>
               </div>
