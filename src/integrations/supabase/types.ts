@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      daily_summaries: {
+        Row: {
+          created_at: string
+          date: string
+          id: string
+          risk_level: string
+          summary_text: string | null
+          updated_at: string
+          user_id: string
+          vitality_score: number
+        }
+        Insert: {
+          created_at?: string
+          date?: string
+          id?: string
+          risk_level: string
+          summary_text?: string | null
+          updated_at?: string
+          user_id?: string
+          vitality_score: number
+        }
+        Update: {
+          created_at?: string
+          date?: string
+          id?: string
+          risk_level?: string
+          summary_text?: string | null
+          updated_at?: string
+          user_id?: string
+          vitality_score?: number
+        }
+        Relationships: []
+      }
       emergency_contacts: {
         Row: {
           created_at: string
