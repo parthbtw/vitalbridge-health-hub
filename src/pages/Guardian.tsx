@@ -127,8 +127,8 @@ export default function Guardian() {
                 <Sparkles className="h-5 w-5 text-primary" />
                 <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-green-500 animate-pulse" />
               </div>
-              Kimi k2.5
-              <span className="text-xs font-normal text-muted-foreground ml-1">Health AI</span>
+              Guardian AI
+              <span className="text-xs font-normal text-muted-foreground ml-1">Health Assistant</span>
             </CardTitle>
             <Button
               onClick={handleRunDiagnostics}
@@ -137,7 +137,7 @@ export default function Guardian() {
               className="rounded-lg gap-1.5"
             >
               <Zap className="h-4 w-4" />
-              {isThinking ? 'Analyzing...' : 'Run Kimi Diagnostics'}
+              {isThinking ? 'Analyzing...' : 'Run Diagnostics'}
             </Button>
           </div>
         </CardHeader>
@@ -169,7 +169,7 @@ export default function Guardian() {
                       <span className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: '150ms' }} />
                       <span className="w-2 h-2 rounded-full bg-primary animate-bounce" style={{ animationDelay: '300ms' }} />
                     </div>
-                    <span className="text-[10px] text-muted-foreground px-1">Kimi is thinking...</span>
+                    <span className="text-[10px] text-muted-foreground px-1">Guardian is thinking...</span>
                   </div>
                 </div>
               )}

@@ -5,7 +5,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
-const SYSTEM_PROMPT = `You are Kimi k2.5, a specialized proactive health AI for VitalBridge. You are concise, empathetic, and data-driven. You analyze heart rate trends relative to the Dubai climate (41°C with high humidity).
+const SYSTEM_PROMPT = `You are Guardian AI, a specialized proactive health assistant for VitalBridge. You are concise, empathetic, and data-driven. You analyze heart rate trends relative to the Dubai climate (41°C with high humidity).
 
 Key behaviors:
 - Always acknowledge the user's current vitals data when relevant
@@ -152,7 +152,7 @@ User's Question: ${query}`;
     return new Response(
       JSON.stringify({ 
         reply,
-        model: 'kimi-k2.5',
+        model: 'guardian-ai',
         timestamp: new Date().toISOString()
       }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
