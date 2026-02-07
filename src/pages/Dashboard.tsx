@@ -1,7 +1,9 @@
-import { Heart, Droplets, Moon, AlertCircle } from 'lucide-react';
+import { Droplets, Moon, AlertCircle, Heart } from 'lucide-react';
 import { MetricCard } from '@/components/dashboard/MetricCard';
 import { RealTimeChart } from '@/components/dashboard/RealTimeChart';
 import { SimulationPanel } from '@/components/dashboard/SimulationPanel';
+import { VitalityGauge } from '@/components/dashboard/VitalityGauge';
+import { TrendForecast } from '@/components/dashboard/TrendForecast';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useHealthData } from '@/hooks/useHealthData';
 
@@ -10,7 +12,6 @@ export default function Dashboard() {
 
   // Derive status from latest reading
   const heartRateStatus = latestReading?.status === 'Alert' ? 'alert' : 'normal';
-  const heartRateStatusLabel = latestReading?.status === 'Alert' ? 'Alert' : 'Normal';
 
   return (
     <div className="space-y-6">
@@ -20,18 +21,12 @@ export default function Dashboard() {
         <p className="text-muted-foreground">Your health metrics at a glance</p>
       </div>
 
-      {/* Metric cards */}
+      {/* Vitality Score + Metric cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <MetricCard
-          title="Heart Rate"
-          value={latestReading?.bpm ?? '--'}
-          unit="BPM"
-          icon={Heart}
-          status={heartRateStatus}
-          statusLabel={heartRateStatusLabel}
-          isLoading={isLoading}
-          isLive={!!latestReading}
-        />
+        {/* Vitality Gauge spans 2 columns */}
+        <VitalityGauge />
+        
+        {/* Other metric cards */}
         <MetricCard
           title="Blood Oxygen (SpO2)"
           value={latestReading?.spo2 ?? '--'}
@@ -42,18 +37,10 @@ export default function Dashboard() {
           isLoading={isLoading}
           isLive={!!latestReading}
         />
-        <MetricCard
-          title="Sleep Score"
-          value={85}
-          unit="/100"
-          icon={Moon}
-          status="normal"
-          statusLabel="Good"
-          trend="up"
-          trendValue="+5 from yesterday"
-          isLoading={isLoading}
-        />
       </div>
+
+      {/* 7-Day Health Forecast */}
+      <TrendForecast />
 
       {/* Real-Time Trends */}
       <Card className="rounded-xl shadow-card">
