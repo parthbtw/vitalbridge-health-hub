@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { useLocation, Link } from 'react-router-dom';
-import { ChevronRight, LogOut, User, Moon, Sun } from 'lucide-react';
+import { ChevronRight, LogOut, User, Moon, Sun, FileText } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,7 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useTheme } from '@/components/ThemeProvider';
-
+import { ClinicalReportModal } from '@/components/report/ClinicalReportModal';
 const routeNames: Record<string, string> = {
   '/dashboard': 'Overview',
   '/dashboard/vitals': 'My Vitals',
@@ -23,6 +24,7 @@ export function Header() {
   const location = useLocation();
   const { user, signOut } = useAuth();
   const { theme, setTheme } = useTheme();
+  const [reportOpen, setReportOpen] = useState(false);
 
   const currentRoute = routeNames[location.pathname] || 'Dashboard';
   const userEmail = user?.email || 'User';
@@ -31,7 +33,6 @@ export function Header() {
   const handleSignOut = async () => {
     await signOut();
   };
-
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-card/80 backdrop-blur-sm px-6">
       {/* Breadcrumbs */}
@@ -45,6 +46,17 @@ export function Header() {
 
       {/* Right side */}
       <div className="flex items-center gap-2">
+        {/* Export Report button */}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setReportOpen(true)}
+          className="rounded-xl"
+        >
+          <FileText className="h-4 w-4 mr-2" />
+          Export Report
+        </Button>
+
         {/* Theme toggle */}
         <Button
           variant="ghost"
@@ -54,7 +66,6 @@ export function Header() {
         >
           {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </Button>
-
         {/* User menu */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -89,6 +100,9 @@ export function Header() {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      {/* Clinical Report Modal */}
+      <ClinicalReportModal open={reportOpen} onOpenChange={setReportOpen} />
     </header>
   );
 }
