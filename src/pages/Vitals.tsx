@@ -9,6 +9,8 @@ export default function Vitals() {
     logs,
     alerts,
     heatmapData,
+    medicationLogs,
+    medications,
     isLoading,
     timeRange,
     setTimeRange,
@@ -24,8 +26,13 @@ export default function Vitals() {
         isLoading={isLoading}
       />
 
-      {/* Master Timeline with Brush zoom */}
-      <MasterTimeline logs={logs} isLoading={isLoading} />
+      {/* Master Timeline with Brush zoom + Medication markers */}
+      <MasterTimeline
+        logs={logs}
+        isLoading={isLoading}
+        medicationLogs={medicationLogs}
+        medications={medications}
+      />
 
       {/* Circadian Heatmap + Anomaly Log grid */}
       <div className="grid gap-6 lg:grid-cols-3">

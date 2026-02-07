@@ -9,17 +9,21 @@ import {
   ResponsiveContainer,
   ReferenceLine,
   Brush,
+  ReferenceDot,
 } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Activity } from 'lucide-react';
+import { Activity, Pill } from 'lucide-react';
 import { format } from 'date-fns';
 import type { Tables } from '@/integrations/supabase/types';
+import type { MedicationLog, Medication } from '@/hooks/useMedications';
 
 type HealthLog = Tables<'health_logs'>;
 
 interface MasterTimelineProps {
   logs: HealthLog[];
   isLoading: boolean;
+  medicationLogs?: MedicationLog[];
+  medications?: Medication[];
 }
 
 interface ChartDataPoint {
@@ -29,7 +33,29 @@ interface ChartDataPoint {
   date: string;
   time: string;
   status: string | null;
+  medTaken?: { name: string; dosage: string } | null;
 }
+
+// Custom pill marker component for medication taken
+const MedMarker = (props: any) => {
+  const { cx, cy, payload } = props;
+  if (!payload?.medTaken) return null;
+  
+  return (
+    <g>
+      <circle cx={cx} cy={cy} r={12} fill="hsl(var(--primary))" opacity={0.2} />
+      <text
+        x={cx}
+        y={cy}
+        textAnchor="middle"
+        dominantBaseline="central"
+        style={{ fontSize: 14 }}
+      >
+        💊
+      </text>
+    </g>
+  );
+};
 
 // Custom medical tooltip
 const CustomTooltip = ({ active, payload }: any) => {
@@ -60,6 +86,12 @@ const CustomTooltip = ({ active, payload }: any) => {
             </div>
           )}
         </div>
+        {data.medTaken && (
+          <div className="mt-1 rounded bg-primary/10 px-2 py-1 text-xs text-primary font-medium flex items-center gap-1">
+            <Pill className="h-3 w-3" />
+            {data.medTaken.name} ({data.medTaken.dosage})
+          </div>
+        )}
         {data.status === 'Alert' && (
           <div className="mt-1 rounded bg-destructive/10 px-2 py-1 text-xs text-destructive font-medium">
             ⚠️ Alert Triggered
@@ -70,10 +102,40 @@ const CustomTooltip = ({ active, payload }: any) => {
   );
 };
 
-export function MasterTimeline({ logs, isLoading }: MasterTimelineProps) {
+export function MasterTimeline({ logs, isLoading, medicationLogs = [], medications = [] }: MasterTimelineProps) {
   const chartData: ChartDataPoint[] = useMemo(() => {
+    // Create a map of medication logs by timestamp (rounded to minute)
+    const medLogMap = new Map<string, { name: string; dosage: string }>();
+    medicationLogs.forEach((log) => {
+      if (log.status === 'taken') {
+        const timeKey = format(new Date(log.taken_at), 'yyyy-MM-dd HH:mm');
+        const med = medications.find((m) => m.id === log.medication_id);
+        if (med) {
+          medLogMap.set(timeKey, { name: med.name, dosage: med.dosage });
+        }
+      }
+    });
+
     return logs.map((log) => {
       const date = new Date(log.created_at);
+      const timeKey = format(date, 'yyyy-MM-dd HH:mm');
+      
+      // Check if there's a med taken within 5 minutes of this reading
+      let medTaken: { name: string; dosage: string } | null = null;
+      medicationLogs.forEach((medLog) => {
+        if (medLog.status === 'taken') {
+          const medTime = new Date(medLog.taken_at).getTime();
+          const logTime = date.getTime();
+          // If medication was taken within 5 minutes of this reading
+          if (Math.abs(medTime - logTime) < 5 * 60 * 1000) {
+            const med = medications.find((m) => m.id === medLog.medication_id);
+            if (med) {
+              medTaken = { name: med.name, dosage: med.dosage };
+            }
+          }
+        }
+      });
+
       return {
         timestamp: date.getTime(),
         bpm: log.bpm,
@@ -81,9 +143,10 @@ export function MasterTimeline({ logs, isLoading }: MasterTimelineProps) {
         date: format(date, 'MMM dd'),
         time: format(date, 'HH:mm'),
         status: log.status,
+        medTaken,
       };
     });
-  }, [logs]);
+  }, [logs, medicationLogs, medications]);
 
   if (isLoading) {
     return (
@@ -121,6 +184,9 @@ export function MasterTimeline({ logs, isLoading }: MasterTimelineProps) {
       </Card>
     );
   }
+
+  // Find data points where medication was taken
+  const medPoints = chartData.filter((d) => d.medTaken);
 
   return (
     <Card className="rounded-xl shadow-card">
@@ -183,7 +249,13 @@ export function MasterTimeline({ logs, isLoading }: MasterTimelineProps) {
               stroke="hsl(var(--primary))"
               strokeWidth={2}
               fill="url(#bpmGradient)"
-              dot={false}
+              dot={(props: any) => {
+                // Only show pill marker for medication events
+                if (props.payload?.medTaken) {
+                  return <MedMarker {...props} />;
+                }
+                return null;
+              }}
               activeDot={{
                 r: 6,
                 stroke: 'hsl(var(--primary))',
@@ -214,6 +286,12 @@ export function MasterTimeline({ logs, isLoading }: MasterTimelineProps) {
             <div className="w-3 h-0.5 bg-destructive" style={{ borderStyle: 'dashed' }} />
             <span>Tachycardia Threshold</span>
           </div>
+          {medPoints.length > 0 && (
+            <div className="flex items-center gap-1">
+              <span>💊</span>
+              <span>Medication Taken</span>
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>

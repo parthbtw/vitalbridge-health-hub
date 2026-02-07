@@ -9,10 +9,12 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { RealTimeChart } from '@/components/dashboard/RealTimeChart';
+import { PatientMedicationsTab } from '@/components/medications/PatientMedicationsTab';
 import { usePatientHealthLogs } from '@/hooks/useDoctorData';
 import { differenceInYears, format } from 'date-fns';
-import { Activity, Droplets, Heart, Save, User } from 'lucide-react';
+import { Activity, Droplets, Heart, Pill, Save, User } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Profile = Tables<'profiles'>;
@@ -74,51 +76,72 @@ export function PatientDetailModal({
         </DialogHeader>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-4">
-          {/* Left: Real-time chart */}
+          {/* Left: Tabbed content */}
           <div className="lg:col-span-2 space-y-4">
-            <div className="rounded-xl border bg-card p-4">
-              <h3 className="text-sm font-medium text-muted-foreground mb-3 flex items-center gap-2">
-                <Activity className="h-4 w-4" />
-                Real-Time Heart Rate Monitor
-              </h3>
-              <RealTimeChart data={healthLogs} isLoading={false} />
-            </div>
+            <Tabs defaultValue="vitals" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="vitals" className="gap-2">
+                  <Activity className="h-4 w-4" />
+                  Vitals
+                </TabsTrigger>
+                <TabsTrigger value="medications" className="gap-2">
+                  <Pill className="h-4 w-4" />
+                  Medications
+                </TabsTrigger>
+              </TabsList>
 
-            {/* Current vitals cards */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="rounded-xl border bg-card p-4">
-                <div className="flex items-center gap-2 text-muted-foreground mb-2">
-                  <Heart className="h-4 w-4" />
-                  <span className="text-sm">Heart Rate</span>
+              <TabsContent value="vitals" className="space-y-4 mt-4">
+                <div className="rounded-xl border bg-card p-4">
+                  <h3 className="text-sm font-medium text-muted-foreground mb-3 flex items-center gap-2">
+                    <Activity className="h-4 w-4" />
+                    Real-Time Heart Rate Monitor
+                  </h3>
+                  <RealTimeChart data={healthLogs} isLoading={false} />
                 </div>
-                <p
-                  className={`text-3xl font-bold ${
-                    patient.latestVitals && patient.latestVitals.bpm > 100
-                      ? 'text-destructive'
-                      : 'text-success'
-                  }`}
-                >
-                  {patient.latestVitals?.bpm || '--'}
-                  <span className="text-lg font-normal text-muted-foreground ml-1">BPM</span>
-                </p>
-              </div>
-              <div className="rounded-xl border bg-card p-4">
-                <div className="flex items-center gap-2 text-muted-foreground mb-2">
-                  <Droplets className="h-4 w-4" />
-                  <span className="text-sm">Blood Oxygen</span>
+
+                {/* Current vitals cards */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="rounded-xl border bg-card p-4">
+                    <div className="flex items-center gap-2 text-muted-foreground mb-2">
+                      <Heart className="h-4 w-4" />
+                      <span className="text-sm">Heart Rate</span>
+                    </div>
+                    <p
+                      className={`text-3xl font-bold ${
+                        patient.latestVitals && patient.latestVitals.bpm > 100
+                          ? 'text-destructive'
+                          : 'text-success'
+                      }`}
+                    >
+                      {patient.latestVitals?.bpm || '--'}
+                      <span className="text-lg font-normal text-muted-foreground ml-1">BPM</span>
+                    </p>
+                  </div>
+                  <div className="rounded-xl border bg-card p-4">
+                    <div className="flex items-center gap-2 text-muted-foreground mb-2">
+                      <Droplets className="h-4 w-4" />
+                      <span className="text-sm">Blood Oxygen</span>
+                    </div>
+                    <p
+                      className={`text-3xl font-bold ${
+                        patient.latestVitals?.spo2 && patient.latestVitals.spo2 < 95
+                          ? 'text-warning'
+                          : 'text-success'
+                      }`}
+                    >
+                      {patient.latestVitals?.spo2 || '--'}
+                      <span className="text-lg font-normal text-muted-foreground ml-1">%</span>
+                    </p>
+                  </div>
                 </div>
-                <p
-                  className={`text-3xl font-bold ${
-                    patient.latestVitals?.spo2 && patient.latestVitals.spo2 < 95
-                      ? 'text-warning'
-                      : 'text-success'
-                  }`}
-                >
-                  {patient.latestVitals?.spo2 || '--'}
-                  <span className="text-lg font-normal text-muted-foreground ml-1">%</span>
-                </p>
-              </div>
-            </div>
+              </TabsContent>
+
+              <TabsContent value="medications" className="mt-4">
+                <div className="rounded-xl border bg-card p-4">
+                  <PatientMedicationsTab userId={patient.user_id} />
+                </div>
+              </TabsContent>
+            </Tabs>
 
             {/* Clinical Notes */}
             <div className="rounded-xl border bg-card p-4">

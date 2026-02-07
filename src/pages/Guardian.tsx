@@ -8,7 +8,10 @@ import { ChatInput } from '@/components/guardian/ChatInput';
 import { VitalsContext } from '@/components/guardian/VitalsContext';
 import { WeatherWidget } from '@/components/guardian/WeatherWidget';
 import { SuggestedQuestions } from '@/components/guardian/SuggestedQuestions';
+import { MedsStatusIndicator } from '@/components/medications/MedsStatusIndicator';
 import { useHealthData } from '@/hooks/useHealthData';
+import { useAuth } from '@/contexts/AuthContext';
+import { useTodayMedsStatus } from '@/hooks/useTodayMedsStatus';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
@@ -20,7 +23,9 @@ interface Message {
 }
 
 export default function Guardian() {
+  const { user } = useAuth();
   const { data: healthData, latestReading, isLoading } = useHealthData(20);
+  const medsStatus = useTodayMedsStatus(user?.id);
   const [messages, setMessages] = useState<Message[]>([]);
   const [isThinking, setIsThinking] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -116,6 +121,19 @@ export default function Guardian() {
       <div className="w-72 shrink-0 space-y-4 hidden lg:block">
         <VitalsContext latestReading={latestReading} isLoading={isLoading} />
         <WeatherWidget />
+        
+        {/* Meds Status Card */}
+        <Card className="rounded-xl shadow-card">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium text-muted-foreground">Medications</span>
+              <MedsStatusIndicator
+                takenCount={medsStatus.takenCount}
+                totalCount={medsStatus.totalCount}
+              />
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Main Chat Area */}
@@ -194,6 +212,13 @@ export default function Guardian() {
             <div className="flex items-center justify-between text-xs mt-1">
               <span className="text-muted-foreground">SpO2</span>
               <span className="font-bold">{latestReading?.spo2 ?? '--'}%</span>
+            </div>
+            <div className="mt-2 pt-2 border-t">
+              <MedsStatusIndicator
+                takenCount={medsStatus.takenCount}
+                totalCount={medsStatus.totalCount}
+                className="text-xs"
+              />
             </div>
           </CardContent>
         </Card>

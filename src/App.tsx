@@ -10,6 +10,7 @@ import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import Vitals from "./pages/Vitals";
+import Medications from "./pages/Medications";
 import Guardian from "./pages/Guardian";
 import Settings from "./pages/Settings";
 import Doctor from "./pages/Doctor";
@@ -31,6 +32,7 @@ const App = () => (
               <Route path="/dashboard" element={<DashboardLayout />}>
                 <Route index element={<Dashboard />} />
                 <Route path="vitals" element={<Vitals />} />
+                <Route path="meds" element={<Medications />} />
                 <Route path="guardian" element={<Guardian />} />
                 <Route path="settings" element={<Settings />} />
               </Route>
