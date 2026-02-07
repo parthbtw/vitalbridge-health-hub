@@ -19,36 +19,48 @@ export function useHealthData(limit = 20): UseHealthDataReturn {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
-  const fetchData = useCallback(async () => {
-    if (!user) {
-      setData([]);
-      setIsLoading(false);
-      return;
-    }
+  const fetchData = useCallback(
+    async ({ silent }: { silent?: boolean } = {}) => {
+      if (!user) {
+        setData([]);
+        setError(null);
+        setIsLoading(false);
+        return;
+      }
 
-    try {
-      setIsLoading(true);
-      const { data: logs, error: fetchError } = await supabase
-        .from('health_logs')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: true })
-        .limit(limit);
+      try {
+        if (!silent) setIsLoading(true);
 
-      if (fetchError) throw fetchError;
-      setData(logs || []);
-      setError(null);
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error('Failed to fetch health data'));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [user, limit]);
+        // Fetch the latest records (DESC), then reverse for chronological charts.
+        const { data: logs, error: fetchError } = await supabase
+          .from('health_logs')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false })
+          .limit(limit);
+
+        if (fetchError) throw fetchError;
+
+        const ordered = (logs || []).slice().reverse();
+        setData(ordered);
+        setError(null);
+      } catch (err) {
+        setError(err instanceof Error ? err : new Error('Failed to fetch health data'));
+      } finally {
+        if (!silent) setIsLoading(false);
+      }
+    },
+    [user, limit]
+  );
+
+  const refetch = useCallback(async () => {
+    await fetchData({ silent: false });
+  }, [fetchData]);
 
   // Initial fetch
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    refetch();
+  }, [refetch]);
 
   // Real-time subscription for INSERT events
   useEffect(() => {
@@ -66,8 +78,9 @@ export function useHealthData(limit = 20): UseHealthDataReturn {
         },
         (payload) => {
           const newLog = payload.new as HealthLog;
+
           setData((prevData) => {
-            // Append new data and keep only the last `limit` records
+            if (prevData.some((d) => d.id === newLog.id)) return prevData;
             const updated = [...prevData, newLog];
             return updated.slice(-limit);
           });
@@ -80,6 +93,19 @@ export function useHealthData(limit = 20): UseHealthDataReturn {
     };
   }, [user, limit]);
 
+  // Fallback: silent polling in case Realtime misses events
+  useEffect(() => {
+    if (!user) return;
+
+    const intervalId = window.setInterval(() => {
+      fetchData({ silent: true });
+    }, 4000);
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [user, fetchData]);
+
   const latestReading = data.length > 0 ? data[data.length - 1] : null;
 
   return {
@@ -87,6 +113,6 @@ export function useHealthData(limit = 20): UseHealthDataReturn {
     latestReading,
     isLoading,
     error,
-    refetch: fetchData,
+    refetch,
   };
 }
