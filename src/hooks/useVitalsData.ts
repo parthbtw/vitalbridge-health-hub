@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Tables } from '@/integrations/supabase/types';
 import { subHours, subDays, startOfDay, getHours, getDay, format } from 'date-fns';
+import type { MedicationLog, Medication } from './useMedications';
 
 type HealthLog = Tables<'health_logs'>;
 
@@ -19,6 +20,8 @@ interface UseVitalsDataReturn {
   logs: HealthLog[];
   alerts: HealthLog[];
   heatmapData: HeatmapCell[];
+  medicationLogs: MedicationLog[];
+  medications: Medication[];
   isLoading: boolean;
   error: Error | null;
   timeRange: TimeRange;
@@ -29,6 +32,8 @@ interface UseVitalsDataReturn {
 export function useVitalsData(): UseVitalsDataReturn {
   const { user } = useAuth();
   const [logs, setLogs] = useState<HealthLog[]>([]);
+  const [medicationLogs, setMedicationLogs] = useState<MedicationLog[]>([]);
+  const [medications, setMedications] = useState<Medication[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [timeRange, setTimeRange] = useState<TimeRange>('7D');
@@ -50,6 +55,8 @@ export function useVitalsData(): UseVitalsDataReturn {
   const fetchData = useCallback(async () => {
     if (!user) {
       setLogs([]);
+      setMedicationLogs([]);
+      setMedications([]);
       setIsLoading(false);
       return;
     }
@@ -58,16 +65,34 @@ export function useVitalsData(): UseVitalsDataReturn {
       setIsLoading(true);
       const startDate = getStartDate(timeRange);
 
-      const { data, error: fetchError } = await supabase
-        .from('health_logs')
-        .select('*')
-        .eq('user_id', user.id)
-        .gte('created_at', startDate.toISOString())
-        .order('created_at', { ascending: true });
+      // Fetch health logs, medications, and medication logs in parallel
+      const [healthResult, medsResult, medLogsResult] = await Promise.all([
+        supabase
+          .from('health_logs')
+          .select('*')
+          .eq('user_id', user.id)
+          .gte('created_at', startDate.toISOString())
+          .order('created_at', { ascending: true }),
+        supabase
+          .from('medications')
+          .select('*')
+          .eq('user_id', user.id)
+          .eq('is_active', true),
+        supabase
+          .from('medication_logs')
+          .select('*')
+          .eq('user_id', user.id)
+          .gte('taken_at', startDate.toISOString())
+          .order('taken_at', { ascending: true }),
+      ]);
 
-      if (fetchError) throw fetchError;
+      if (healthResult.error) throw healthResult.error;
+      if (medsResult.error) throw medsResult.error;
+      if (medLogsResult.error) throw medLogsResult.error;
 
-      setLogs(data || []);
+      setLogs(healthResult.data || []);
+      setMedications(medsResult.data || []);
+      setMedicationLogs(medLogsResult.data || []);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err : new Error('Failed to fetch vitals data'));
@@ -156,6 +181,8 @@ export function useVitalsData(): UseVitalsDataReturn {
     logs,
     alerts,
     heatmapData,
+    medicationLogs,
+    medications,
     isLoading,
     error,
     timeRange,

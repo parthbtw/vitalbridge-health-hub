@@ -1,4 +1,4 @@
-import { Home, Activity, Bot, Settings, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Home, Activity, Pill, Bot, Settings, ChevronLeft, ChevronRight } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -11,6 +11,7 @@ interface SidebarProps {
 const navItems = [
   { title: 'Overview', url: '/dashboard', icon: Home },
   { title: 'My Vitals', url: '/dashboard/vitals', icon: Activity },
+  { title: 'Medications', url: '/dashboard/meds', icon: Pill },
   { title: 'Guardian AI', url: '/dashboard/guardian', icon: Bot },
   { title: 'Settings', url: '/dashboard/settings', icon: Settings },
 ];
