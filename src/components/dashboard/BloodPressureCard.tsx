@@ -1,5 +1,6 @@
 import { Heart } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+import { LiveBadge } from './LiveBadge';
 import { cn } from '@/lib/utils';
 
 interface BloodPressureCardProps {
@@ -31,9 +32,12 @@ export function BloodPressureCard({ systolic, diastolic, isLoading }: BloodPress
       status === 'high' && "border-2 border-destructive animate-pulse"
     )}>
       <CardContent className="p-6">
-        {/* Standardized Header: Title + Icon (BP is spot-check, not live streaming) */}
+        {/* Standardized Header: Title + Live Badge + Icon */}
         <div className="flex items-center justify-between gap-2 mb-3">
-          <p className="text-sm font-medium text-muted-foreground truncate">Blood Pressure</p>
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <p className="text-sm font-medium text-muted-foreground truncate">Blood Pressure</p>
+            <LiveBadge isAlert={status === 'high' || status === 'low'} className="flex-shrink-0" />
+          </div>
           <div className={cn(
             "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
             status === 'normal' && "bg-primary/10",
