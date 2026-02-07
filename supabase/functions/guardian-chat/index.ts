@@ -16,8 +16,10 @@ Key behaviors:
 - Keep responses concise but actionable (2-3 paragraphs max)
 - Use emojis sparingly for warmth (✅, ⚠️, 💧, ❤️)
 - When analyzing trends, look for patterns and provide specific insights
+- When medical profile data is available, use it for personalized recommendations (e.g., blood type, weight, known conditions)
+- Reference emergency contacts when discussing emergency preparedness
 
-You have access to the user's real-time health data from their wearable device. Use this data to provide personalized, actionable health guidance.`;
+You have access to the user's real-time health data from their wearable device and their medical profile. Use this data to provide personalized, actionable health guidance.`;
 
 interface HealthLog {
   id: string;
@@ -25,6 +27,21 @@ interface HealthLog {
   spo2: number | null;
   status: string | null;
   created_at: string;
+}
+
+interface MedicalProfile {
+  full_name: string | null;
+  date_of_birth: string | null;
+  blood_type: string | null;
+  weight_kg: number | null;
+  height_cm: number | null;
+  known_conditions: string[] | null;
+}
+
+interface EmergencyContact {
+  name: string;
+  phone: string;
+  relation: string;
 }
 
 interface ChatRequest {
@@ -56,9 +73,9 @@ Deno.serve(async (req) => {
     );
 
     const token = authHeader.replace('Bearer ', '');
-    const { data: claimsData, error: claimsError } = await supabase.auth.getClaims(token);
+    const { data: { user }, error: userError } = await supabase.auth.getUser(token);
     
-    if (claimsError || !claimsData?.claims) {
+    if (userError || !user) {
       return new Response(
         JSON.stringify({ error: 'Unauthorized' }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -75,8 +92,45 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Build context message from health data
+    // Fetch user's medical profile and emergency contacts
+    const [profileResult, contactsResult] = await Promise.all([
+      supabase
+        .from('profiles')
+        .select('full_name, date_of_birth, blood_type, weight_kg, height_cm, known_conditions')
+        .eq('user_id', user.id)
+        .single(),
+      supabase
+        .from('emergency_contacts')
+        .select('name, phone, relation')
+        .eq('user_id', user.id)
+    ]);
+
+    const profile: MedicalProfile | null = profileResult.data;
+    const emergencyContacts: EmergencyContact[] = contactsResult.data ?? [];
+
+    // Build context message from health data and profile
     let contextMessage = '';
+    
+    // Add medical profile context
+    if (profile) {
+      contextMessage += `
+USER MEDICAL PROFILE:
+- Name: ${profile.full_name ?? 'Not set'}
+- Blood Type: ${profile.blood_type ?? 'Not set'}
+- Weight: ${profile.weight_kg ? `${profile.weight_kg} kg` : 'Not set'}
+- Height: ${profile.height_cm ? `${profile.height_cm} cm` : 'Not set'}
+- Known Conditions: ${profile.known_conditions?.length ? profile.known_conditions.join(', ') : 'None listed'}
+`;
+    }
+
+    // Add emergency contacts context
+    if (emergencyContacts.length > 0) {
+      contextMessage += `
+EMERGENCY CONTACTS (${emergencyContacts.length}):
+${emergencyContacts.map(c => `- ${c.name} (${c.relation}): ${c.phone}`).join('\n')}
+`;
+    }
+
     if (context && context.length > 0) {
       const latestReading = context[context.length - 1];
       const avgBpm = Math.round(context.reduce((sum, log) => sum + log.bpm, 0) / context.length);
@@ -84,7 +138,7 @@ Deno.serve(async (req) => {
       const minBpm = Math.min(...context.map(log => log.bpm));
       const alertCount = context.filter(log => log.status === 'Alert').length;
       
-      contextMessage = `
+      contextMessage += `
 CURRENT HEALTH DATA (Real-time from wearable):
 - Latest Heart Rate: ${latestReading.bpm} BPM
 - Latest SpO2: ${latestReading.spo2 ?? 'N/A'}%
@@ -101,11 +155,12 @@ ENVIRONMENTAL CONTEXT:
 - Temperature: 41°C
 - Humidity: 65% (High)
 - Heat advisory in effect
-
-User's Question: ${query}`;
+`;
     } else {
-      contextMessage = `No recent health data available. User's Question: ${query}`;
+      contextMessage += '\nNo recent health data available.';
     }
+
+    contextMessage += `\nUser's Question: ${query}`;
 
     // Build messages array for AI
     const messages = [
