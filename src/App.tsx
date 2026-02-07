@@ -12,6 +12,7 @@ import Dashboard from "./pages/Dashboard";
 import Vitals from "./pages/Vitals";
 import Guardian from "./pages/Guardian";
 import Settings from "./pages/Settings";
+import Doctor from "./pages/Doctor";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -33,6 +34,7 @@ const App = () => (
                 <Route path="guardian" element={<Guardian />} />
                 <Route path="settings" element={<Settings />} />
               </Route>
+              <Route path="/doctor" element={<Doctor />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

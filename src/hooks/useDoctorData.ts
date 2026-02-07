@@ -1,0 +1,196 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useEffect, useState } from 'react';
+import type { Tables } from '@/integrations/supabase/types';
+
+type Profile = Tables<'profiles'>;
+type HealthLog = Tables<'health_logs'>;
+type DailySummary = Tables<'daily_summaries'>;
+
+interface PatientWithVitals extends Profile {
+  latestVitals: HealthLog | null;
+  latestSummary: DailySummary | null;
+  status: 'Stable' | 'Critical';
+}
+
+export function useDoctorData() {
+  const queryClient = useQueryClient();
+  const [realtimeUpdates, setRealtimeUpdates] = useState(0);
+
+  // Fetch all profiles
+  const { data: profiles, isLoading: profilesLoading } = useQuery({
+    queryKey: ['doctor-profiles'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .order('full_name');
+      if (error) throw error;
+      return data as Profile[];
+    },
+  });
+
+  // Fetch latest health logs for all users
+  const { data: healthLogs, isLoading: logsLoading } = useQuery({
+    queryKey: ['doctor-health-logs', realtimeUpdates],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('health_logs')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data as HealthLog[];
+    },
+  });
+
+  // Fetch daily summaries
+  const { data: summaries, isLoading: summariesLoading } = useQuery({
+    queryKey: ['doctor-summaries'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('daily_summaries')
+        .select('*')
+        .order('date', { ascending: false });
+      if (error) throw error;
+      return data as DailySummary[];
+    },
+  });
+
+  // Set up realtime subscription for health_logs
+  useEffect(() => {
+    const channel = supabase
+      .channel('doctor-health-logs-realtime')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'health_logs',
+        },
+        () => {
+          // Trigger refetch
+          setRealtimeUpdates((prev) => prev + 1);
+          queryClient.invalidateQueries({ queryKey: ['doctor-health-logs'] });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
+
+  // Combine data into patients with vitals
+  const patients: PatientWithVitals[] = (profiles || []).map((profile) => {
+    // Get latest vitals for this user
+    const userLogs = (healthLogs || []).filter((log) => log.user_id === profile.user_id);
+    const latestVitals = userLogs[0] || null;
+
+    // Get latest summary for this user
+    const userSummaries = (summaries || []).filter((s) => s.user_id === profile.user_id);
+    const latestSummary = userSummaries[0] || null;
+
+    // Determine status - Critical if BPM > 100 or SpO2 < 95 or High risk
+    const isCritical =
+      (latestVitals && latestVitals.bpm > 100) ||
+      (latestVitals && latestVitals.spo2 && latestVitals.spo2 < 95) ||
+      latestSummary?.risk_level === 'High';
+
+    return {
+      ...profile,
+      latestVitals,
+      latestSummary,
+      status: isCritical ? 'Critical' : 'Stable',
+    };
+  });
+
+  // Sort critical patients to top
+  const sortedPatients = [...patients].sort((a, b) => {
+    if (a.status === 'Critical' && b.status !== 'Critical') return -1;
+    if (a.status !== 'Critical' && b.status === 'Critical') return 1;
+    return 0;
+  });
+
+  // Mutation to add clinical note
+  const addClinicalNote = useMutation({
+    mutationFn: async ({ userId, note }: { userId: string; note: string }) => {
+      const today = new Date().toISOString().split('T')[0];
+      
+      // Try to update existing summary first
+      const { data: existing } = await supabase
+        .from('daily_summaries')
+        .select('*')
+        .eq('user_id', userId)
+        .eq('date', today)
+        .single();
+
+      if (existing) {
+        const { error } = await supabase
+          .from('daily_summaries')
+          .update({ summary_text: note })
+          .eq('id', existing.id);
+        if (error) throw error;
+      } else {
+        // Create new summary with note
+        const { error } = await supabase.from('daily_summaries').insert({
+          user_id: userId,
+          date: today,
+          vitality_score: 75,
+          risk_level: 'Moderate',
+          summary_text: note,
+        });
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['doctor-summaries'] });
+    },
+  });
+
+  return {
+    patients: sortedPatients,
+    isLoading: profilesLoading || logsLoading || summariesLoading,
+    addClinicalNote,
+  };
+}
+
+export function usePatientHealthLogs(userId: string) {
+  const [logs, setLogs] = useState<HealthLog[]>([]);
+
+  useEffect(() => {
+    // Initial fetch
+    const fetchLogs = async () => {
+      const { data } = await supabase
+        .from('health_logs')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false })
+        .limit(50);
+      if (data) setLogs(data);
+    };
+    fetchLogs();
+
+    // Realtime subscription
+    const channel = supabase
+      .channel(`patient-logs-${userId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'health_logs',
+          filter: `user_id=eq.${userId}`,
+        },
+        (payload) => {
+          setLogs((prev) => [payload.new as HealthLog, ...prev].slice(0, 50));
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [userId]);
+
+  return logs;
+}
