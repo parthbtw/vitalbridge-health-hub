@@ -31,7 +31,7 @@ export function SuggestedQuestions({ onSelect }: SuggestedQuestionsProps) {
         <Sparkles className="h-8 w-8 text-primary" />
       </div>
       <h3 className="text-xl font-semibold text-foreground mb-1">
-        Hi, I'm Kimi k2.5
+        Hi, I'm Guardian AI
       </h3>
       <p className="text-sm text-muted-foreground mb-6 text-center max-w-md">
         Your personal health AI. I can see your real-time vitals and the Dubai weather context. Ask me anything about your health.
