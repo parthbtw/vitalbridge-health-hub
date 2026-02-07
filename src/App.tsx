@@ -13,6 +13,7 @@ import Vitals from "./pages/Vitals";
 import Medications from "./pages/Medications";
 import Guardian from "./pages/Guardian";
 import Settings from "./pages/Settings";
+import Integrations from "./pages/Integrations";
 import Doctor from "./pages/Doctor";
 import NotFound from "./pages/NotFound";
 
@@ -35,6 +36,7 @@ const App = () => (
                 <Route path="meds" element={<Medications />} />
                 <Route path="guardian" element={<Guardian />} />
                 <Route path="settings" element={<Settings />} />
+                <Route path="integrations" element={<Integrations />} />
               </Route>
               <Route path="/doctor" element={<Doctor />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

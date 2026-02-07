@@ -1,4 +1,4 @@
-import { Home, Activity, Pill, Bot, Settings, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Home, Activity, Pill, Bot, Settings, ChevronLeft, ChevronRight, Cable } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -13,6 +13,7 @@ const navItems = [
   { title: 'My Vitals', url: '/dashboard/vitals', icon: Activity },
   { title: 'Medications', url: '/dashboard/meds', icon: Pill },
   { title: 'Guardian AI', url: '/dashboard/guardian', icon: Bot },
+  { title: 'Integrations', url: '/dashboard/integrations', icon: Cable },
   { title: 'Settings', url: '/dashboard/settings', icon: Settings },
 ];
 
