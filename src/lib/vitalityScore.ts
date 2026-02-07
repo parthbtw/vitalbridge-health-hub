@@ -17,41 +17,28 @@ export function calculateDailyScore(logs: HealthLog[]): VitalityResult {
     };
   }
 
+  // Use only the LATEST reading for instant feedback
+  const latest = logs[logs.length - 1];
+
   let score = 100;
   let deductions: string[] = [];
 
-  // Filter to last 24 hours
-  const now = new Date();
-  const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-  const recentLogs = logs.filter(log => new Date(log.created_at) >= twentyFourHoursAgo);
-
-  if (recentLogs.length === 0) {
-    return {
-      score: 100,
-      riskLevel: 'Low',
-      summaryText: 'No recent health data. Your last reading was more than 24 hours ago.',
-    };
+  // Deduct for high BPM (>100)
+  if (latest.bpm > 100) {
+    const over = latest.bpm - 100;
+    // Larger penalty the higher the BPM (2 pts per BPM over 100, capped at 60)
+    const penalty = Math.min(over * 2, 60);
+    score -= penalty;
+    deductions.push(`elevated heart rate (${latest.bpm} BPM)`);
   }
 
-  // Count BPM over 100
-  const highBpmCount = recentLogs.filter(log => log.bpm > 100).length;
-  if (highBpmCount > 0) {
-    score -= highBpmCount;
-    deductions.push(`${highBpmCount} elevated heart rate reading${highBpmCount > 1 ? 's' : ''}`);
-  }
-
-  // Count SpO2 under 95%
-  const lowSpo2Count = recentLogs.filter(log => log.spo2 !== null && Number(log.spo2) < 95).length;
-  if (lowSpo2Count > 0) {
-    score -= lowSpo2Count * 2;
-    deductions.push(`${lowSpo2Count} low oxygen reading${lowSpo2Count > 1 ? 's' : ''}`);
-  }
-
-  // Calculate average BPM
-  const avgBpm = recentLogs.reduce((sum, log) => sum + log.bpm, 0) / recentLogs.length;
-  if (avgBpm > 85) {
-    score -= 10;
-    deductions.push(`elevated average heart rate (${Math.round(avgBpm)} BPM)`);
+  // Deduct for low SpO2 (<95%)
+  if (latest.spo2 !== null && Number(latest.spo2) < 95) {
+    const under = 95 - Number(latest.spo2);
+    // 5 pts per point under 95, capped at 40
+    const penalty = Math.min(under * 5, 40);
+    score -= penalty;
+    deductions.push(`low oxygen (${latest.spo2}%)`);
   }
 
   // Floor at 0
@@ -70,13 +57,13 @@ export function calculateDailyScore(logs: HealthLog[]): VitalityResult {
   // Generate summary text
   let summaryText: string;
   if (riskLevel === 'Low') {
-    summaryText = 'Your cardiovascular load is optimal today. Keep up the healthy routine!';
+    summaryText = 'Your cardiovascular load is optimal. Keep up the healthy routine!';
   } else if (riskLevel === 'Moderate') {
     const issues = deductions.length > 0 ? deductions.join(', ') : 'some irregular patterns';
-    summaryText = `Moderate activity detected: ${issues}. Consider rest and hydration.`;
+    summaryText = `Moderate activity: ${issues}. Consider rest and hydration.`;
   } else {
     const issues = deductions.length > 0 ? deductions.join(', ') : 'concerning patterns';
-    summaryText = `Attention needed: ${issues}. Please consult your healthcare provider if symptoms persist.`;
+    summaryText = `Attention needed: ${issues}. Please consult your healthcare provider.`;
   }
 
   return { score, riskLevel, summaryText };
