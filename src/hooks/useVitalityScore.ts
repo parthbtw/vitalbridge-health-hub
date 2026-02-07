@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useHealthData } from '@/hooks/useHealthData';
 import { calculateDailyScore, VitalityResult } from '@/lib/vitalityScore';
+import { toast } from 'sonner';
 
 interface DailySummary {
   id: string;
@@ -26,7 +27,7 @@ interface UseVitalityScoreReturn {
 
 export function useVitalityScore(): UseVitalityScoreReturn {
   const { user } = useAuth();
-  const { data: healthLogs, isLoading: healthLoading } = useHealthData(100);
+  const { data: healthLogs, isLoading: healthLoading, refetch: refetchHealthData } = useHealthData(100);
   const [currentScore, setCurrentScore] = useState<VitalityResult | null>(null);
   const [weeklyData, setWeeklyData] = useState<DailySummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -79,8 +80,25 @@ export function useVitalityScore(): UseVitalityScoreReturn {
     setError(null);
 
     try {
-      // Calculate from current health logs
-      const result = calculateDailyScore(healthLogs);
+      // CRITICAL: Fetch fresh health data first
+      await refetchHealthData();
+
+      // Small delay to ensure state is updated
+      await new Promise(resolve => setTimeout(resolve, 100));
+
+      // Fetch the absolute latest health logs directly
+      const { data: freshLogs, error: logsError } = await supabase
+        .from('health_logs')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(100);
+
+      if (logsError) throw logsError;
+
+      // Calculate from fresh health logs (reverse for chronological order)
+      const orderedLogs = (freshLogs || []).slice().reverse();
+      const result = calculateDailyScore(orderedLogs);
       setCurrentScore(result);
 
       const today = new Date().toISOString().split('T')[0];
@@ -102,13 +120,16 @@ export function useVitalityScore(): UseVitalityScoreReturn {
 
       // Refresh weekly data
       await fetchWeeklyData();
+
+      toast.success(`Vitality Score Updated: ${result.score}/100 (${result.riskLevel} Risk)`);
     } catch (err) {
       setError(err instanceof Error ? err : new Error('Failed to save score'));
       console.error('Error saving vitality score:', err);
+      toast.error('Failed to recalculate score');
     } finally {
       setIsCalculating(false);
     }
-  }, [user, healthLogs, fetchWeeklyData]);
+  }, [user, refetchHealthData, fetchWeeklyData]);
 
   return {
     currentScore,
