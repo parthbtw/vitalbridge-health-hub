@@ -1,26 +1,16 @@
-import { useState, useEffect } from 'react';
 import { Heart, Droplets, Moon, AlertCircle } from 'lucide-react';
 import { MetricCard } from '@/components/dashboard/MetricCard';
+import { RealTimeChart } from '@/components/dashboard/RealTimeChart';
+import { SimulationPanel } from '@/components/dashboard/SimulationPanel';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
-
-// Mock data for demonstration
-const mockMetrics = {
-  heartRate: { value: 72, unit: 'BPM', status: 'normal' as const, statusLabel: 'Normal', trend: 'up' as const, trendValue: '+3 from yesterday' },
-  spo2: { value: 98, unit: '%', status: 'normal' as const, statusLabel: 'Excellent', trend: 'stable' as const, trendValue: '' },
-  sleepScore: { value: 85, unit: '/100', status: 'normal' as const, statusLabel: 'Good', trend: 'up' as const, trendValue: '+5 from yesterday' },
-};
+import { useHealthData } from '@/hooks/useHealthData';
 
 export default function Dashboard() {
-  const [isLoading, setIsLoading] = useState(true);
+  const { data, latestReading, isLoading } = useHealthData(20);
 
-  // Simulate data loading
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 1500);
-    return () => clearTimeout(timer);
-  }, []);
+  // Derive status from latest reading
+  const heartRateStatus = latestReading?.status === 'Alert' ? 'alert' : 'normal';
+  const heartRateStatusLabel = latestReading?.status === 'Alert' ? 'Alert' : 'Normal';
 
   return (
     <div className="space-y-6">
@@ -34,33 +24,33 @@ export default function Dashboard() {
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <MetricCard
           title="Heart Rate"
-          value={mockMetrics.heartRate.value}
-          unit={mockMetrics.heartRate.unit}
+          value={latestReading?.bpm ?? '--'}
+          unit="BPM"
           icon={Heart}
-          status={mockMetrics.heartRate.status}
-          statusLabel={mockMetrics.heartRate.statusLabel}
-          trend={mockMetrics.heartRate.trend}
-          trendValue={mockMetrics.heartRate.trendValue}
+          status={heartRateStatus}
+          statusLabel={heartRateStatusLabel}
           isLoading={isLoading}
+          isLive={!!latestReading}
         />
         <MetricCard
           title="Blood Oxygen (SpO2)"
-          value={mockMetrics.spo2.value}
-          unit={mockMetrics.spo2.unit}
+          value={latestReading?.spo2 ?? '--'}
+          unit="%"
           icon={Droplets}
-          status={mockMetrics.spo2.status}
-          statusLabel={mockMetrics.spo2.statusLabel}
+          status={heartRateStatus}
+          statusLabel={latestReading?.spo2 ? (Number(latestReading.spo2) >= 95 ? 'Excellent' : 'Low') : 'N/A'}
           isLoading={isLoading}
+          isLive={!!latestReading}
         />
         <MetricCard
           title="Sleep Score"
-          value={mockMetrics.sleepScore.value}
-          unit={mockMetrics.sleepScore.unit}
+          value={85}
+          unit="/100"
           icon={Moon}
-          status={mockMetrics.sleepScore.status}
-          statusLabel={mockMetrics.sleepScore.statusLabel}
-          trend={mockMetrics.sleepScore.trend}
-          trendValue={mockMetrics.sleepScore.trendValue}
+          status="normal"
+          statusLabel="Good"
+          trend="up"
+          trendValue="+5 from yesterday"
           isLoading={isLoading}
         />
       </div>
@@ -78,19 +68,7 @@ export default function Dashboard() {
           </div>
         </CardHeader>
         <CardContent>
-          {isLoading ? (
-            <div className="space-y-4">
-              <Skeleton className="h-48 w-full rounded-xl" />
-            </div>
-          ) : (
-            <div className="flex h-48 items-center justify-center rounded-xl bg-muted/50 border border-dashed border-border">
-              <div className="text-center text-muted-foreground">
-                <div className="mb-2 text-4xl opacity-30">📈</div>
-                <p className="text-sm">Waiting for stream...</p>
-                <p className="text-xs">Connect your device to see real-time data</p>
-              </div>
-            </div>
-          )}
+          <RealTimeChart data={data} isLoading={isLoading} />
         </CardContent>
       </Card>
 
@@ -105,19 +83,51 @@ export default function Dashboard() {
         <CardContent>
           {isLoading ? (
             <div className="space-y-3">
-              <Skeleton className="h-12 w-full rounded-lg" />
-              <Skeleton className="h-12 w-full rounded-lg" />
+              <div className="h-12 w-full rounded-lg bg-muted animate-pulse" />
+              <div className="h-12 w-full rounded-lg bg-muted animate-pulse" />
             </div>
           ) : (
-            <div className="flex h-24 items-center justify-center rounded-xl bg-muted/50 border border-dashed border-border">
-              <div className="text-center text-muted-foreground">
-                <p className="text-sm font-medium">No alerts today</p>
-                <p className="text-xs">All your vitals are within healthy ranges</p>
-              </div>
+            <div className="space-y-2">
+              {data.filter(log => log.status === 'Alert').length > 0 ? (
+                data
+                  .filter(log => log.status === 'Alert')
+                  .slice(-3)
+                  .reverse()
+                  .map((alert) => (
+                    <div
+                      key={alert.id}
+                      className="flex items-center justify-between rounded-lg bg-destructive/10 border border-destructive/20 p-3"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-destructive/20">
+                          <Heart className="h-4 w-4 text-destructive" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-foreground">
+                            High Heart Rate Detected
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {alert.bpm} BPM • {new Date(alert.created_at).toLocaleTimeString()}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+              ) : (
+                <div className="flex h-24 items-center justify-center rounded-xl bg-muted/50 border border-dashed border-border">
+                  <div className="text-center text-muted-foreground">
+                    <p className="text-sm font-medium">No alerts today</p>
+                    <p className="text-xs">All your vitals are within healthy ranges</p>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </CardContent>
       </Card>
+
+      {/* Demo Simulation Panel */}
+      <SimulationPanel />
     </div>
   );
 }
