@@ -9,7 +9,8 @@ export default function Auth() {
 
   useEffect(() => {
     if (!loading && user) {
-      navigate('/dashboard', { replace: true });
+      const redirectPath = user.email === 'doctor@demo.com' ? '/doctor' : '/dashboard';
+      navigate(redirectPath, { replace: true });
     }
   }, [user, loading, navigate]);
 

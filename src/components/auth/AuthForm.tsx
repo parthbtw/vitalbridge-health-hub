@@ -49,12 +49,13 @@ export function AuthForm() {
       toast({
         variant: 'destructive',
         title: 'Login Failed',
-        description: error.message === 'Invalid login credentials' 
+        description: error.message === 'Invalid login credentials'
           ? 'Invalid email or password. Please try again.'
           : error.message,
       });
     } else {
-      navigate('/dashboard');
+      const redirectPath = loginEmail === 'doctor@demo.com' ? '/doctor' : '/dashboard';
+      navigate(redirectPath);
     }
   };
 
