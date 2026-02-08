@@ -1,6 +1,5 @@
 import { Home, Activity, Pill, Bot, Settings, ChevronLeft, ChevronRight, Cable } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
-import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -26,12 +25,9 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
         collapsed ? 'w-16' : 'w-64'
       )}
     >
-      {/* Logo - Links to Dashboard */}
+      {/* Logo */}
       <div className="flex h-16 items-center justify-between border-b border-border px-4">
-        <Link 
-          to="/dashboard" 
-          className={cn('flex items-center gap-2 overflow-hidden hover:opacity-80 transition-opacity', collapsed && 'justify-center')}
-        >
+        <div className={cn('flex items-center gap-2 overflow-hidden', collapsed && 'justify-center')}>
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-sm">
             V
           </div>
@@ -41,7 +37,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
               <span className="text-foreground">Bridge</span>
             </span>
           )}
-        </Link>
+        </div>
         <Button
           variant="ghost"
           size="icon"

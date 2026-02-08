@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,6 +15,7 @@ const passwordSchema = z.string().min(6, 'Password must be at least 6 characters
 export function AuthForm() {
   const [isLoading, setIsLoading] = useState(false);
   const { signIn, signUp } = useAuth();
+  const navigate = useNavigate();
   const { toast } = useToast();
 
   const [loginEmail, setLoginEmail] = useState('');
@@ -40,30 +42,19 @@ export function AuthForm() {
     }
 
     setIsLoading(true);
-    
-    try {
-      const { error } = await signIn(loginEmail, loginPassword);
-      
-      if (error) {
-        toast({
-          variant: 'destructive',
-          title: 'Login Failed',
-          description: error.message === 'Invalid login credentials' 
-            ? 'Invalid email or password. Please try again.'
-            : error.message,
-        });
-        setIsLoading(false);
-      }
-      // On success, don't setIsLoading(false) - let the redirect happen
-      // The AuthContext will update the user state, triggering the redirect in Auth.tsx
-    } catch (err) {
-      console.error('Login error:', err);
+    const { error } = await signIn(loginEmail, loginPassword);
+    setIsLoading(false);
+
+    if (error) {
       toast({
         variant: 'destructive',
         title: 'Login Failed',
-        description: 'An unexpected error occurred. Please try again.',
+        description: error.message === 'Invalid login credentials' 
+          ? 'Invalid email or password. Please try again.'
+          : error.message,
       });
-      setIsLoading(false);
+    } else {
+      navigate('/dashboard');
     }
   };
 
