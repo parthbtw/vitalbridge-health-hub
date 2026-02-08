@@ -147,10 +147,51 @@ export function useDoctorData() {
     },
   });
 
+  // Mutation to remove a patient (demo patient only - deletes profile and related data)
+  const removePatient = useMutation({
+    mutationFn: async (userId: string) => {
+      // Delete health logs first (due to no FK, but for cleanup)
+      await supabase.from('health_logs').delete().eq('user_id', userId);
+      
+      // Delete daily summaries
+      await supabase.from('daily_summaries').delete().eq('user_id', userId);
+      
+      // Delete the profile
+      const { error } = await supabase.from('profiles').delete().eq('user_id', userId);
+      if (error) throw error;
+    },
+    onMutate: async (userId) => {
+      // Cancel any outgoing refetches
+      await queryClient.cancelQueries({ queryKey: ['doctor-profiles'] });
+      
+      // Snapshot the previous value
+      const previousProfiles = queryClient.getQueryData<Profile[]>(['doctor-profiles']);
+      
+      // Optimistically remove from the cache
+      queryClient.setQueryData<Profile[]>(['doctor-profiles'], (old) =>
+        old?.filter((p) => p.user_id !== userId) || []
+      );
+      
+      return { previousProfiles };
+    },
+    onError: (_err, _userId, context) => {
+      // Rollback on error
+      if (context?.previousProfiles) {
+        queryClient.setQueryData(['doctor-profiles'], context.previousProfiles);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['doctor-profiles'] });
+      queryClient.invalidateQueries({ queryKey: ['doctor-health-logs'] });
+      queryClient.invalidateQueries({ queryKey: ['doctor-summaries'] });
+    },
+  });
+
   return {
     patients: sortedPatients,
     isLoading: profilesLoading || logsLoading || summariesLoading,
     addClinicalNote,
+    removePatient,
   };
 }
 

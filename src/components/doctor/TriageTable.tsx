@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { formatDistanceToNow, differenceInYears } from 'date-fns';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -10,7 +11,17 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Activity, Eye } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Activity, Eye, Trash2 } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
 
 type Profile = Tables<'profiles'>;
@@ -26,9 +37,12 @@ interface PatientWithVitals extends Profile {
 interface TriageTableProps {
   patients: PatientWithVitals[];
   onMonitor: (patient: PatientWithVitals) => void;
+  onRemove: (patient: PatientWithVitals) => void;
+  isRemoving?: boolean;
 }
 
-export function TriageTable({ patients, onMonitor }: TriageTableProps) {
+export function TriageTable({ patients, onMonitor, onRemove, isRemoving }: TriageTableProps) {
+  const [patientToRemove, setPatientToRemove] = useState<PatientWithVitals | null>(null);
   const getInitials = (name: string | null) => {
     if (!name) return '??';
     return name
@@ -140,15 +154,56 @@ export function TriageTable({ patients, onMonitor }: TriageTableProps) {
                 </span>
               </TableCell>
               <TableCell className="text-right">
-                <Button variant="outline" size="sm" onClick={() => onMonitor(patient)}>
-                  <Eye className="h-4 w-4 mr-1" />
-                  Monitor
-                </Button>
+                <div className="flex items-center justify-end gap-2">
+                  <Button variant="outline" size="sm" onClick={() => onMonitor(patient)}>
+                    <Eye className="h-4 w-4 mr-1" />
+                    Monitor
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                    onClick={() => setPatientToRemove(patient)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
               </TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
+
+      {/* Remove Patient Confirmation Dialog */}
+      <AlertDialog open={!!patientToRemove} onOpenChange={() => setPatientToRemove(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove Patient?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to remove{' '}
+              <span className="font-semibold text-foreground">
+                {patientToRemove?.full_name || 'this patient'}
+              </span>{' '}
+              from your monitoring list? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => {
+                if (patientToRemove) {
+                  onRemove(patientToRemove);
+                  setPatientToRemove(null);
+                }
+              }}
+              disabled={isRemoving}
+            >
+              {isRemoving ? 'Removing...' : 'Remove'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
