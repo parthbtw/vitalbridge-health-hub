@@ -34,7 +34,7 @@ export default function Doctor() {
   const { user, signOut, loading } = useAuth();
   const { setTheme, theme } = useTheme();
   const navigate = useNavigate();
-  const { patients, isLoading, addClinicalNote } = useDoctorData();
+  const { patients, isLoading, addClinicalNote, removePatient } = useDoctorData();
   const [selectedPatient, setSelectedPatient] = useState<PatientWithVitals | null>(null);
   const [isPopulating, setIsPopulating] = useState(false);
 
@@ -106,6 +106,13 @@ export default function Doctor() {
         onError: () => toast.error('Failed to save note'),
       }
     );
+  };
+
+  const handleRemovePatient = (patient: PatientWithVitals) => {
+    removePatient.mutate(patient.user_id, {
+      onSuccess: () => toast.success('Patient removed from monitoring.'),
+      onError: () => toast.error('Failed to remove patient'),
+    });
   };
 
   if (loading) {
@@ -192,7 +199,12 @@ export default function Doctor() {
               <RefreshCw className="h-8 w-8 animate-spin text-primary" />
             </div>
           ) : (
-            <TriageTable patients={patients} onMonitor={setSelectedPatient} />
+            <TriageTable
+              patients={patients}
+              onMonitor={setSelectedPatient}
+              onRemove={handleRemovePatient}
+              isRemoving={removePatient.isPending}
+            />
           )}
         </div>
       </main>
