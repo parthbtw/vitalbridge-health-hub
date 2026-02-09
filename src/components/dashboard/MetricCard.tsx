@@ -83,7 +83,7 @@ export function MetricCard({
         <div className="space-y-2">
           <div className="flex items-baseline gap-1">
             <span className={cn(
-              "text-4xl font-bold tracking-tight tabular-nums transition-colors duration-300",
+              "text-3xl md:text-4xl font-bold tracking-tight tabular-nums transition-colors duration-300",
               isAlert ? "text-destructive" : "text-foreground"
             )}>
               {value}
