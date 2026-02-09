@@ -7,12 +7,12 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 
-interface HealthLogInsert {
-  user_id: string;
+interface SimulationScenario {
   bpm: number;
   spo2: number;
   status: string;
   source: string;
+  // Display-only fields (not in DB)
   body_temp?: number;
   systolic_bp?: number;
   diastolic_bp?: number;
@@ -25,7 +25,7 @@ export function SimulationPanel() {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isLoading, setIsLoading] = useState<'normal' | 'emergency' | 'heatstroke' | null>(null);
 
-  const insertHealthLog = async (data: Omit<HealthLogInsert, 'user_id'>) => {
+  const insertHealthLog = async (data: SimulationScenario) => {
     if (!user) {
       toast.error('You must be logged in to simulate data');
       return;
@@ -36,10 +36,14 @@ export function SimulationPanel() {
                          data.status === 'Alert' ? 'emergency' : 'normal';
       setIsLoading(loadingType);
       
+      // Only insert columns that exist in the health_logs table
       const { error } = await supabase.from('health_logs').insert({
         user_id: user.id,
-        ...data,
-      } as any);
+        bpm: data.bpm,
+        spo2: data.spo2,
+        status: data.status,
+        source: data.source,
+      });
 
       if (error) throw error;
       
