@@ -36,14 +36,18 @@ export function SimulationPanel() {
                          data.status === 'Alert' ? 'emergency' : 'normal';
       setIsLoading(loadingType);
       
-      // Only insert columns that exist in the health_logs table
       const { error } = await supabase.from('health_logs').insert({
         user_id: user.id,
         bpm: data.bpm,
         spo2: data.spo2,
         status: data.status,
         source: data.source,
-      });
+        body_temp: data.body_temp,
+        systolic_bp: data.systolic_bp,
+        diastolic_bp: data.diastolic_bp,
+        hrv: data.hrv,
+        respiration_rate: data.respiration_rate,
+      } as any);
 
       if (error) throw error;
       
