@@ -53,9 +53,9 @@ export function SimulationPanel() {
       } else {
         toast.success('✅ Normal reading recorded');
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to insert health log:', err);
-      toast.error('Failed to insert health data');
+      toast.error(`Failed to insert: ${err?.message || err?.code || 'Unknown error'}`);
     } finally {
       setIsLoading(null);
     }
