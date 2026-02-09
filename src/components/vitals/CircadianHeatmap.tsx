@@ -72,7 +72,7 @@ export function CircadianHeatmap({ data, isLoading }: CircadianHeatmapProps) {
               <div className="w-12 shrink-0" /> {/* Spacer for day labels */}
               <div className="flex flex-1 justify-between px-1">
                 {HOURS.filter((h) => h % 3 === 0).map((hour) => (
-                  <div key={hour} className="text-xs text-muted-foreground w-8 text-center">
+                  <div key={hour} className="text-[10px] text-muted-foreground w-8 text-center">
                     {hour.toString().padStart(2, '0')}
                   </div>
                 ))}
@@ -98,7 +98,7 @@ export function CircadianHeatmap({ data, isLoading }: CircadianHeatmapProps) {
                           <TooltipTrigger asChild>
                             <div
                               className={cn(
-                                'flex-1 h-8 rounded-sm cursor-pointer transition-all hover:ring-2 hover:ring-primary/50',
+                                'flex-1 h-4 rounded-sm cursor-pointer transition-all hover:ring-2 hover:ring-primary/50',
                                 getHeatmapColor(bpm),
                                 !isRealData && 'opacity-50'
                               )}

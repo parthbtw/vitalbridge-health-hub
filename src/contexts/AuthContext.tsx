@@ -18,7 +18,7 @@ interface AuthContextType {
 }
 
 const DEMO_USER: MockUser = {
-  id: 'demo-user-id',
+  id: '00000000-0000-0000-0000-000000000000',
   email: 'patient@demo.com',
   user_metadata: { full_name: 'Demo Patient' },
 };

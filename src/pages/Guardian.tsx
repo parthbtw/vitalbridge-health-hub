@@ -136,21 +136,11 @@ export default function Guardian() {
               Guardian AI
               <span className="text-xs font-normal text-muted-foreground ml-1 hidden md:inline">Health Assistant</span>
             </CardTitle>
-            {/* Compact icon button on mobile, full button on desktop */}
-            <Button
-              onClick={handleRunDiagnostics}
-              disabled={isThinking || isLoading}
-              size="icon"
-              className="rounded-lg lg:hidden h-9 w-9"
-              aria-label="Run Diagnostics"
-            >
-              <Zap className="h-4 w-4" />
-            </Button>
             <Button
               onClick={handleRunDiagnostics}
               disabled={isThinking || isLoading}
               size="sm"
-              className="rounded-lg gap-1.5 hidden lg:inline-flex"
+              className="rounded-lg gap-1.5"
             >
               <Zap className="h-4 w-4" />
               {isThinking ? 'Analyzing...' : 'Run Diagnostics'}
@@ -175,14 +165,11 @@ export default function Guardian() {
               <span className="font-semibold text-foreground">{latestReading?.spo2 ?? '--'}%</span>
             </div>
             <span className="text-border">|</span>
-            <div className="flex items-center gap-1.5">
-              <Pill className="h-3 w-3 text-muted-foreground" />
-              <MedsStatusIndicator
-                takenCount={medsStatus.takenCount}
-                totalCount={medsStatus.totalCount}
-                className="text-xs"
-              />
-            </div>
+            <MedsStatusIndicator
+              takenCount={medsStatus.takenCount}
+              totalCount={medsStatus.totalCount}
+              className="text-xs"
+            />
           </div>
 
           {/* Messages Area */}
