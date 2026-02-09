@@ -53,9 +53,9 @@ export function SimulationPanel() {
       } else {
         toast.success('✅ Normal reading recorded');
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error('Failed to insert health log:', err);
-      toast.error(`Failed to insert: ${err?.message || err?.code || 'Unknown error'}`);
+      toast.error('Failed to insert health data');
     } finally {
       setIsLoading(null);
     }
@@ -104,10 +104,11 @@ export function SimulationPanel() {
   };
 
   return (
-    <div className="fixed bottom-20 md:bottom-4 right-4 z-50">
+    <div className="fixed bottom-4 right-4 z-50">
       <Card className={cn(
-        "w-[calc(100vw-2rem)] sm:w-80 overflow-hidden rounded-xl shadow-lg transition-all duration-300",
+        "w-80 overflow-hidden rounded-xl shadow-lg transition-all duration-300",
         "border-2 border-primary/20 bg-background/95 backdrop-blur-sm",
+        isExpanded ? "h-auto" : "h-auto"
       )}>
         <CardHeader
           className="cursor-pointer p-3 hover:bg-muted/50 transition-colors"

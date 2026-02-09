@@ -10,12 +10,12 @@ interface SidebarProps {
 }
 
 const navItems = [
-  { title: 'Overview', url: '/', icon: Home },
-  { title: 'My Vitals', url: '/vitals', icon: Activity },
-  { title: 'Medications', url: '/meds', icon: Pill },
-  { title: 'Guardian AI', url: '/guardian', icon: Bot },
-  { title: 'Integrations', url: '/integrations', icon: Cable },
-  { title: 'Settings', url: '/settings', icon: Settings },
+  { title: 'Overview', url: '/dashboard', icon: Home },
+  { title: 'My Vitals', url: '/dashboard/vitals', icon: Activity },
+  { title: 'Medications', url: '/dashboard/meds', icon: Pill },
+  { title: 'Guardian AI', url: '/dashboard/guardian', icon: Bot },
+  { title: 'Integrations', url: '/dashboard/integrations', icon: Cable },
+  { title: 'Settings', url: '/dashboard/settings', icon: Settings },
 ];
 
 export function Sidebar({ collapsed, onToggle }: SidebarProps) {
@@ -28,7 +28,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
     >
       {/* Logo */}
       <div className="flex h-16 items-center justify-between border-b border-border px-4">
-        <Link to="/" className={cn('flex items-center gap-2 overflow-hidden', collapsed && 'justify-center')}>
+        <Link to="/dashboard" className={cn('flex items-center gap-2 overflow-hidden', collapsed && 'justify-center')}>
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-sm">
             V
           </div>
@@ -55,7 +55,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
           <NavLink
             key={item.url}
             to={item.url}
-            end={item.url === '/'}
+            end={item.url === '/dashboard'}
             className={cn(
               'flex items-center gap-3 rounded-xl px-3 py-2.5 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
               collapsed && 'justify-center px-2'

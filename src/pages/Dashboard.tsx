@@ -42,7 +42,7 @@ export default function Dashboard() {
       )}
 
       {/* Vitality Score + Clinical Grid */}
-      <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {/* Vitality Gauge spans full width on mobile, 1 col on larger */}
         <VitalityGauge />
         
@@ -61,7 +61,7 @@ export default function Dashboard() {
       </div>
 
       {/* Second row of clinical metrics */}
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {/* Heart Rate card */}
         <MetricCard
           title="Heart Rate"
@@ -116,9 +116,7 @@ export default function Dashboard() {
           </div>
         </CardHeader>
         <CardContent>
-          <div className="min-h-[300px]">
-            <RealTimeChart data={data} isLoading={isLoading} />
-          </div>
+          <RealTimeChart data={data} isLoading={isLoading} />
         </CardContent>
       </Card>
 

@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
+import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import Vitals from "./pages/Vitals";
 import Medications from "./pages/Medications";
@@ -26,8 +27,8 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <Routes>
-              {/* Patient dashboard at root */}
-              <Route path="/" element={<DashboardLayout />}>
+              <Route path="/" element={<Auth />} />
+              <Route path="/dashboard" element={<DashboardLayout />}>
                 <Route index element={<Dashboard />} />
                 <Route path="vitals" element={<Vitals />} />
                 <Route path="meds" element={<Medications />} />
@@ -35,8 +36,8 @@ const App = () => (
                 <Route path="settings" element={<Settings />} />
                 <Route path="integrations" element={<Integrations />} />
               </Route>
-              {/* Doctor dashboard */}
               <Route path="/doctor" element={<Doctor />} />
+              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
