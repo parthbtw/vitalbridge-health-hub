@@ -79,45 +79,30 @@ export type Database = {
       }
       health_logs: {
         Row: {
-          body_temp: number | null
           bpm: number
           created_at: string
-          diastolic_bp: number | null
-          hrv: number | null
           id: string
-          respiration_rate: number | null
           source: string | null
           spo2: number | null
           status: string | null
-          systolic_bp: number | null
           user_id: string
         }
         Insert: {
-          body_temp?: number | null
           bpm: number
           created_at?: string
-          diastolic_bp?: number | null
-          hrv?: number | null
           id?: string
-          respiration_rate?: number | null
           source?: string | null
           spo2?: number | null
           status?: string | null
-          systolic_bp?: number | null
           user_id?: string
         }
         Update: {
-          body_temp?: number | null
           bpm?: number
           created_at?: string
-          diastolic_bp?: number | null
-          hrv?: number | null
           id?: string
-          respiration_rate?: number | null
           source?: string | null
           spo2?: number | null
           status?: string | null
-          systolic_bp?: number | null
           user_id?: string
         }
         Relationships: []
