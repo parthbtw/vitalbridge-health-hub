@@ -24,7 +24,7 @@ export default function Auth() {
 
   return (
     <div className="flex min-h-screen">
-      {/* Left side - Abstract medical gradient */}
+      {/* Left side - Abstract medical gradient (hidden on mobile) */}
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary/80 to-primary/60" />
         <div className="absolute inset-0 opacity-30">
@@ -45,39 +45,23 @@ export default function Auth() {
           <p className="text-lg text-white/80 max-w-md">
             AI-powered health monitoring that keeps you informed, connected, and in control of your wellbeing.
           </p>
-          
-          {/* Feature highlights */}
           <div className="mt-12 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20">
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                </svg>
+            {['Real-time vital monitoring', 'AI-powered health insights', 'Secure & HIPAA compliant'].map((text) => (
+              <div key={text} className="flex items-center gap-3">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20">
+                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <span className="text-white/90">{text}</span>
               </div>
-              <span className="text-white/90">Real-time vital monitoring</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20">
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                </svg>
-              </div>
-              <span className="text-white/90">AI-powered health insights</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20">
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                </svg>
-              </div>
-              <span className="text-white/90">Secure & HIPAA compliant</span>
-            </div>
+            ))}
           </div>
         </div>
       </div>
 
       {/* Right side - Auth form */}
-      <div className="flex w-full lg:w-1/2 items-center justify-center p-8 bg-background">
+      <div className="flex w-full lg:w-1/2 items-center justify-center px-4 py-8 bg-background">
         <AuthForm />
       </div>
     </div>

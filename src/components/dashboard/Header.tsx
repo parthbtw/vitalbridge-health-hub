@@ -36,27 +36,26 @@ export function Header() {
     navigate('/');
   };
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-card/80 backdrop-blur-sm px-6">
+    <header className="sticky top-0 z-30 flex h-14 md:h-16 items-center justify-between border-b border-border bg-card/80 backdrop-blur-sm px-4 md:px-6">
       {/* Breadcrumbs */}
       <nav className="flex items-center gap-1 text-sm">
-        <Link to="/dashboard" className="text-muted-foreground hover:text-foreground transition-colors">
+        <Link to="/dashboard" className="hidden sm:inline text-muted-foreground hover:text-foreground transition-colors">
           Home
         </Link>
-        <ChevronRight className="h-4 w-4 text-muted-foreground" />
+        <ChevronRight className="h-4 w-4 text-muted-foreground hidden sm:block" />
         <span className="font-medium text-foreground">{currentRoute}</span>
       </nav>
 
       {/* Right side */}
-      <div className="flex items-center gap-2">
-        {/* Export Report button */}
+      <div className="flex items-center gap-1 md:gap-2">
         <Button
           variant="outline"
-          size="sm"
+          size="icon"
           onClick={() => setReportOpen(true)}
-          className="rounded-xl"
+          className="rounded-xl h-10 w-10 min-h-[44px] md:w-auto md:px-3"
         >
-          <FileText className="h-4 w-4 mr-2" />
-          Export Report
+          <FileText className="h-4 w-4 md:mr-2" />
+          <span className="hidden md:inline text-sm">Export</span>
         </Button>
 
         {/* Theme toggle */}
@@ -64,7 +63,7 @@ export function Header() {
           variant="ghost"
           size="icon"
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-          className="h-9 w-9 rounded-xl"
+          className="h-10 w-10 min-h-[44px] rounded-xl"
         >
           {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </Button>
