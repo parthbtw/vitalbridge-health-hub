@@ -1,7 +1,13 @@
-import { Pill } from 'lucide-react';
+import { useState } from 'react';
+import { Pill, Plus } from 'lucide-react';
 import { useMedications } from '@/hooks/useMedications';
 import { MedicationCabinet } from '@/components/medications/MedicationCabinet';
 import { DailyChecklist } from '@/components/medications/DailyChecklist';
+import { MedicationForm } from '@/components/medications/MedicationForm';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 
 export default function Medications() {
   const {
@@ -13,8 +19,13 @@ export default function Medications() {
     logMedication,
   } = useMedications();
 
+  const [showMobileFab, setShowMobileFab] = useState(false);
+
+  const takenCount = medications.filter((m) => m.todayLog?.status === 'taken').length;
+  const totalCount = medications.length;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-24 md:pb-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -28,6 +39,21 @@ export default function Medications() {
         </div>
       </div>
 
+      {/* Adherence Summary - Mobile prominent */}
+      {totalCount > 0 && (
+        <Card className="rounded-xl shadow-card md:hidden">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-medium text-foreground">Today's Progress</span>
+              <Badge variant={takenCount === totalCount ? 'default' : 'secondary'}>
+                {takenCount}/{totalCount}
+              </Badge>
+            </div>
+            <Progress value={(takenCount / totalCount) * 100} className="h-3" />
+          </CardContent>
+        </Card>
+      )}
+
       {/* Main Content Grid */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Today's Checklist - Primary focus */}
@@ -38,7 +64,7 @@ export default function Medications() {
           onMarkSkipped={(id) => logMedication(id, 'skipped')}
         />
 
-        {/* Medicine Cabinet */}
+        {/* Medicine Cabinet - inventory */}
         <MedicationCabinet
           medications={medications}
           isLoading={isLoading}
@@ -47,6 +73,22 @@ export default function Medications() {
           onDelete={deleteMedication}
         />
       </div>
+
+      {/* Mobile FAB for adding medication */}
+      <Button
+        onClick={() => setShowMobileFab(true)}
+        className="fixed bottom-20 right-4 z-40 h-14 w-14 rounded-full shadow-lg md:hidden p-0"
+        size="icon"
+      >
+        <Plus className="h-6 w-6" />
+      </Button>
+
+      <MedicationForm
+        open={showMobileFab}
+        onClose={() => setShowMobileFab(false)}
+        onSubmit={addMedication}
+        mode="add"
+      />
     </div>
   );
 }
