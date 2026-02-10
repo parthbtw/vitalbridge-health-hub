@@ -104,7 +104,7 @@ export function EmergencyContactsList({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 className="text-lg font-medium">Emergency Contacts</h3>
           <p className="text-sm text-muted-foreground">
@@ -114,7 +114,7 @@ export function EmergencyContactsList({
         
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
-            <Button>
+            <Button className="w-full sm:w-auto min-h-[44px]">
               <UserPlus className="mr-2 h-4 w-4" />
               Add Contact
             </Button>
@@ -200,37 +200,41 @@ export function EmergencyContactsList({
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-3">
+        <div className="flex flex-col gap-3">
           {contacts.map((contact) => (
-            <Card key={contact.id}>
-              <CardContent className="flex items-center justify-between p-4">
-                <div className="flex items-center gap-4">
-                  <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+            <Card key={contact.id} className="w-full">
+              <CardContent className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="h-10 w-10 shrink-0 rounded-full bg-primary/10 flex items-center justify-center">
                     <User className="h-5 w-5 text-primary" />
                   </div>
-                  <div>
-                    <div className="font-medium">{contact.name}</div>
-                    <div className="text-sm text-muted-foreground flex items-center gap-2">
+                  <div className="min-w-0">
+                    <div className="font-medium truncate">{contact.name}</div>
+                    <div className="text-sm text-muted-foreground flex items-center gap-2 flex-wrap">
                       <span>{contact.relation}</span>
                       <span>•</span>
-                      <Phone className="h-3 w-3" />
-                      <span>{contact.phone}</span>
+                      <span className="flex items-center gap-1">
+                        <Phone className="h-3 w-3 shrink-0" />
+                        {contact.phone}
+                      </span>
                     </div>
                   </div>
                 </div>
                 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   <Button
                     variant="outline"
                     size="sm"
+                    className="min-h-[44px]"
                     onClick={() => handleTestAlert(contact)}
                   >
-                    <AlertTriangle className="mr-2 h-4 w-4" />
-                    Test Alert
+                    <AlertTriangle className="h-4 w-4 sm:mr-2" />
+                    <span className="hidden sm:inline">Test Alert</span>
                   </Button>
                   <Button
                     variant="ghost"
                     size="icon"
+                    className="min-h-[44px] min-w-[44px]"
                     onClick={() => handleDelete(contact.id, contact.name)}
                     disabled={deletingId === contact.id}
                   >
