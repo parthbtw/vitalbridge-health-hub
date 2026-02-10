@@ -17,6 +17,7 @@ const routeNames: Record<string, string> = {
   '/dashboard': 'Overview',
   '/dashboard/vitals': 'My Vitals',
   '/dashboard/guardian': 'Guardian AI',
+  '/dashboard/integrations': 'Device Integrations',
   '/dashboard/settings': 'Settings',
 };
 

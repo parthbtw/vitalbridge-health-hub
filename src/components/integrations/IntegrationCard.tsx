@@ -113,7 +113,7 @@ export function IntegrationCard({
               checked={connected}
               onCheckedChange={handleToggle}
               disabled={connecting}
-              className="data-[state=checked]:bg-primary min-h-[44px] min-w-[44px]"
+              className="h-6 w-11 data-[state=checked]:bg-cyan-500 data-[state=unchecked]:bg-slate-700 [&>span]:h-4 [&>span]:w-4"
             />
           </div>
         </div>
