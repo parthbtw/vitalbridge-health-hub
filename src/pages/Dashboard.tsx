@@ -14,18 +14,15 @@ import { useHealthData } from '@/hooks/useHealthData';
 export default function Dashboard() {
   const { data, latestReading, isLoading } = useHealthData(20);
 
-  // Derive status from latest reading
   const heartRateStatus = latestReading?.status === 'Alert' || latestReading?.status?.includes('CRITICAL') ? 'alert' : 'normal';
-
-  // Check if it's a critical situation (heat stroke, etc.)
   const isCritical = latestReading?.status?.includes('CRITICAL');
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       {/* Page header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">Clinical Overview</h1>
-        <p className="text-muted-foreground">Multi-Parameter Patient Monitor</p>
+        <h1 className="text-xl md:text-2xl font-bold tracking-tight text-foreground">Clinical Overview</h1>
+        <p className="text-sm text-muted-foreground">Multi-Parameter Patient Monitor</p>
       </div>
 
       {/* Critical Alert Banner */}
@@ -42,18 +39,13 @@ export default function Dashboard() {
       )}
 
       {/* Vitality Score + Clinical Grid */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {/* Vitality Gauge spans full width on mobile, 1 col on larger */}
+      <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
         <VitalityGauge />
-        
-        {/* Blood Pressure Card - Hemodynamics */}
         <BloodPressureCard
           systolic={(latestReading as any)?.systolic_bp ?? null}
           diastolic={(latestReading as any)?.diastolic_bp ?? null}
           isLoading={isLoading}
         />
-
-        {/* Temperature Card - Critical for Dubai heat */}
         <TemperatureCard
           temperature={(latestReading as any)?.body_temp ?? null}
           isLoading={isLoading}
@@ -61,8 +53,7 @@ export default function Dashboard() {
       </div>
 
       {/* Second row of clinical metrics */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {/* Heart Rate card */}
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard
           title="Heart Rate"
           value={latestReading?.bpm ?? '--'}
@@ -73,8 +64,6 @@ export default function Dashboard() {
           isLoading={isLoading}
           isLive={!!latestReading}
         />
-        
-        {/* SpO2 card */}
         <MetricCard
           title="Blood Oxygen (SpO2)"
           value={latestReading?.spo2 ?? '--'}
@@ -85,15 +74,11 @@ export default function Dashboard() {
           isLoading={isLoading}
           isLive={!!latestReading}
         />
-
-        {/* HRV Card - Stress Analysis */}
         <HRVCard
           hrv={(latestReading as any)?.hrv ?? null}
           historicalHrv={data.map((d: any) => d.hrv).filter(Boolean)}
           isLoading={isLoading}
         />
-
-        {/* Respiration Rate Card */}
         <RespirationCard
           rate={(latestReading as any)?.respiration_rate ?? null}
           isLoading={isLoading}
@@ -106,7 +91,7 @@ export default function Dashboard() {
       {/* Real-Time Trends */}
       <Card className="rounded-xl shadow-card">
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-lg font-semibold">Real-Time Trends</CardTitle>
+          <CardTitle className="text-base md:text-lg font-semibold">Real-Time Trends</CardTitle>
           <div className="flex items-center gap-2">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
@@ -116,14 +101,16 @@ export default function Dashboard() {
           </div>
         </CardHeader>
         <CardContent>
-          <RealTimeChart data={data} isLoading={isLoading} />
+          <div className="min-h-[300px]">
+            <RealTimeChart data={data} isLoading={isLoading} />
+          </div>
         </CardContent>
       </Card>
 
       {/* Recent Alerts */}
       <Card className="rounded-xl shadow-card">
         <CardHeader>
-          <CardTitle className="text-lg font-semibold flex items-center gap-2">
+          <CardTitle className="text-base md:text-lg font-semibold flex items-center gap-2">
             <AlertCircle className="h-5 w-5 text-muted-foreground" />
             Recent Alerts
           </CardTitle>

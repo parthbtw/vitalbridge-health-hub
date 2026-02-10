@@ -26,32 +26,23 @@ export function AuthForm() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    
     try {
       emailSchema.parse(loginEmail);
       passwordSchema.parse(loginPassword);
     } catch (err) {
       if (err instanceof z.ZodError) {
-        toast({
-          variant: 'destructive',
-          title: 'Validation Error',
-          description: err.errors[0].message,
-        });
+        toast({ variant: 'destructive', title: 'Validation Error', description: err.errors[0].message });
         return;
       }
     }
-
     setIsLoading(true);
     const { error } = await signIn(loginEmail, loginPassword);
     setIsLoading(false);
-
     if (error) {
       toast({
         variant: 'destructive',
         title: 'Login Failed',
-        description: error.message === 'Invalid login credentials'
-          ? 'Invalid email or password. Please try again.'
-          : error.message,
+        description: error.message === 'Invalid login credentials' ? 'Invalid email or password. Please try again.' : error.message,
       });
     } else {
       const redirectPath = loginEmail === 'doctor@demo.com' ? '/doctor' : '/dashboard';
@@ -61,54 +52,41 @@ export function AuthForm() {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    
     try {
       emailSchema.parse(signupEmail);
       passwordSchema.parse(signupPassword);
     } catch (err) {
       if (err instanceof z.ZodError) {
-        toast({
-          variant: 'destructive',
-          title: 'Validation Error',
-          description: err.errors[0].message,
-        });
+        toast({ variant: 'destructive', title: 'Validation Error', description: err.errors[0].message });
         return;
       }
     }
-
     setIsLoading(true);
     const { error } = await signUp(signupEmail, signupPassword, signupFullName);
     setIsLoading(false);
-
     if (error) {
       if (error.message.includes('already registered')) {
-        toast({
-          variant: 'destructive',
-          title: 'Account Exists',
-          description: 'An account with this email already exists. Please sign in instead.',
-        });
+        toast({ variant: 'destructive', title: 'Account Exists', description: 'An account with this email already exists. Please sign in instead.' });
       } else {
-        toast({
-          variant: 'destructive',
-          title: 'Signup Failed',
-          description: error.message,
-        });
+        toast({ variant: 'destructive', title: 'Signup Failed', description: error.message });
       }
     } else {
-      toast({
-        title: 'Account Created',
-        description: 'Please check your email to confirm your account, or sign in if email confirmation is disabled.',
-      });
+      toast({ title: 'Account Created', description: 'Please check your email to confirm your account, or sign in if email confirmation is disabled.' });
     }
   };
 
   return (
     <Card className="w-full max-w-md border-0 shadow-card">
       <CardHeader className="space-y-1 text-center">
+        {/* Mobile logo */}
+        <div className="flex items-center justify-center gap-2 mb-4 lg:hidden">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold text-lg">
+            V
+          </div>
+          <span className="font-bold text-xl">VitalBridge</span>
+        </div>
         <CardTitle className="text-2xl font-bold tracking-tight">Welcome to VitalBridge</CardTitle>
-        <CardDescription className="text-muted-foreground">
-          Your AI-powered health companion
-        </CardDescription>
+        <CardDescription className="text-muted-foreground">Your AI-powered health companion</CardDescription>
       </CardHeader>
       <CardContent>
         <Tabs defaultValue="login" className="w-full">
@@ -116,85 +94,38 @@ export function AuthForm() {
             <TabsTrigger value="login">Sign In</TabsTrigger>
             <TabsTrigger value="signup">Sign Up</TabsTrigger>
           </TabsList>
-          
+
           <TabsContent value="login">
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="login-email">Email</Label>
-                <Input
-                  id="login-email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.target.value)}
-                  required
-                  className="rounded-xl"
-                />
+                <Input id="login-email" type="email" placeholder="you@example.com" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} required className="rounded-xl text-base h-12" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="login-password">Password</Label>
-                <Input
-                  id="login-password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  required
-                  className="rounded-xl"
-                />
+                <Input id="login-password" type="password" placeholder="••••••••" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} required className="rounded-xl text-base h-12" />
               </div>
-              <Button 
-                type="submit" 
-                className="w-full rounded-xl" 
-                disabled={isLoading}
-              >
+              <Button type="submit" className="w-full rounded-xl h-12 min-h-[44px] text-base" disabled={isLoading}>
                 {isLoading ? 'Signing in...' : 'Sign In'}
               </Button>
             </form>
           </TabsContent>
-          
+
           <TabsContent value="signup">
             <form onSubmit={handleSignup} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="signup-name">Full Name</Label>
-                <Input
-                  id="signup-name"
-                  type="text"
-                  placeholder="John Doe"
-                  value={signupFullName}
-                  onChange={(e) => setSignupFullName(e.target.value)}
-                  className="rounded-xl"
-                />
+                <Input id="signup-name" type="text" placeholder="John Doe" value={signupFullName} onChange={(e) => setSignupFullName(e.target.value)} className="rounded-xl text-base h-12" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="signup-email">Email</Label>
-                <Input
-                  id="signup-email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={signupEmail}
-                  onChange={(e) => setSignupEmail(e.target.value)}
-                  required
-                  className="rounded-xl"
-                />
+                <Input id="signup-email" type="email" placeholder="you@example.com" value={signupEmail} onChange={(e) => setSignupEmail(e.target.value)} required className="rounded-xl text-base h-12" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="signup-password">Password</Label>
-                <Input
-                  id="signup-password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={signupPassword}
-                  onChange={(e) => setSignupPassword(e.target.value)}
-                  required
-                  className="rounded-xl"
-                />
+                <Input id="signup-password" type="password" placeholder="••••••••" value={signupPassword} onChange={(e) => setSignupPassword(e.target.value)} required className="rounded-xl text-base h-12" />
               </div>
-              <Button 
-                type="submit" 
-                className="w-full rounded-xl" 
-                disabled={isLoading}
-              >
+              <Button type="submit" className="w-full rounded-xl h-12 min-h-[44px] text-base" disabled={isLoading}>
                 {isLoading ? 'Creating account...' : 'Create Account'}
               </Button>
             </form>
