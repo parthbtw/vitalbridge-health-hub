@@ -1,4 +1,4 @@
-import { Home, Activity, Bot, Stethoscope, Settings } from 'lucide-react';
+import { Home, Activity, Bot, Cable, Settings } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import { cn } from '@/lib/utils';
 
@@ -6,6 +6,7 @@ const navItems = [
   { title: 'Home', url: '/dashboard', icon: Home, end: true },
   { title: 'Vitals', url: '/dashboard/vitals', icon: Activity, end: false },
   { title: 'Guardian', url: '/dashboard/guardian', icon: Bot, end: false },
+  { title: 'Connect', url: '/dashboard/integrations', icon: Cable, end: false },
   { title: 'Settings', url: '/dashboard/settings', icon: Settings, end: false },
 ];
 
