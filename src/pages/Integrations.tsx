@@ -128,7 +128,7 @@ export default function Integrations() {
           <Button
             onClick={handleForceSync}
             disabled={syncing || connectedDevices.length === 0}
-            className="gap-2"
+            className="gap-2 min-h-[44px]"
           >
             <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
             {syncing ? 'Syncing...' : 'Force Sync'}
@@ -137,7 +137,7 @@ export default function Integrations() {
       </div>
 
       {/* Integration Cards Grid */}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
         {integrations.map((integration) => (
           <IntegrationCard
             key={integration.id}

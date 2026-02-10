@@ -81,7 +81,7 @@ export function IntegrationCard({
   };
 
   return (
-    <Card className="relative overflow-hidden transition-all hover:shadow-md">
+    <Card className="relative overflow-hidden transition-all hover:shadow-md w-full">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <div className="flex items-center gap-3">
           <div className={cn(
@@ -113,7 +113,7 @@ export function IntegrationCard({
               checked={connected}
               onCheckedChange={handleToggle}
               disabled={connecting}
-              className="data-[state=checked]:bg-primary"
+              className="data-[state=checked]:bg-primary min-h-[44px] min-w-[44px]"
             />
           </div>
         </div>
