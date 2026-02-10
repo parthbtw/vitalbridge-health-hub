@@ -21,7 +21,7 @@ export function ReportVitalsSection({ stats }: ReportVitalsSectionProps) {
         Section B: Vitals Snapshot (7-Day Analysis)
       </h2>
       
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         <div className="rounded-lg border border-slate-300 p-3 text-center">
           <p className="text-xs text-slate-500 uppercase tracking-wide">Avg Resting BPM</p>
           <p className="text-2xl font-bold text-slate-900 mt-1">

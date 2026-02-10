@@ -37,7 +37,7 @@ export function ClinicalReportModal({ open, onOpenChange }: ClinicalReportModalP
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[900px] h-[90vh] flex flex-col p-0 gap-0">
+      <DialogContent className="max-w-[900px] w-[95vw] h-[90vh] flex flex-col p-0 gap-0 overflow-hidden">
         <DialogHeader className="px-6 py-4 border-b">
           <DialogTitle className="text-xl font-bold">Medical Summary Generation</DialogTitle>
         </DialogHeader>
@@ -64,11 +64,12 @@ export function ClinicalReportModal({ open, onOpenChange }: ClinicalReportModalP
         )}
         
         {/* Action buttons */}
-        <div className="px-6 py-4 border-t bg-background flex justify-end gap-3">
+        <div className="px-4 sm:px-6 py-4 border-t bg-background flex flex-col sm:flex-row justify-end gap-2 sm:gap-3">
           <Button
             variant="outline"
             onClick={handleShareLink}
             disabled={isLoading}
+            className="min-h-[44px]"
           >
             <Share2 className="h-4 w-4 mr-2" />
             Share with Doctor
@@ -76,6 +77,7 @@ export function ClinicalReportModal({ open, onOpenChange }: ClinicalReportModalP
           <Button
             onClick={() => handlePrint()}
             disabled={isLoading}
+            className="min-h-[44px]"
           >
             <FileDown className="h-4 w-4 mr-2" />
             Download PDF

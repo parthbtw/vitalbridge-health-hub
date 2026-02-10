@@ -39,7 +39,7 @@ export const ClinicalReportDocument = forwardRef<HTMLDivElement, ClinicalReportD
     return (
       <div
         ref={ref}
-        className="bg-white text-slate-900 w-[210mm] min-h-[297mm] mx-auto p-8 shadow-lg flex flex-col"
+        className="bg-white text-slate-900 w-full max-w-[210mm] mx-auto p-4 sm:p-8 shadow-lg flex flex-col overflow-hidden"
         style={{
           fontFamily: 'Arial, sans-serif',
           fontSize: '12px',
