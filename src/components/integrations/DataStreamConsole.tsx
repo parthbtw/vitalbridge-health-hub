@@ -224,14 +224,14 @@ export function DataStreamConsole({ connectedDevices, privacyMode = false, onSyn
       </CardHeader>
       <CardContent className="p-0">
         <ScrollArea className="h-72" ref={scrollRef}>
-          <div className="p-3 font-mono text-[10px] md:text-xs space-y-1 overflow-x-auto">
+          <div className="p-3 font-mono text-[10px] md:text-xs space-y-1.5">
             {!isActive ? (
               <p className="text-slate-600 italic">
                 // Connect a device to start receiving data...
               </p>
             ) : (
               logs.map((log) => (
-                <div key={log.id} className="flex gap-2 leading-relaxed whitespace-nowrap">
+                <div key={log.id} className="flex gap-2 leading-relaxed whitespace-pre-wrap break-words">
                   <span className="text-slate-600 shrink-0">[{log.timestamp}]</span>
                   <span className={`shrink-0 ${log.type === 'system' ? 'text-amber-400' : 'text-cyan-400'}`}>
                     &lt;{log.source}&gt;
