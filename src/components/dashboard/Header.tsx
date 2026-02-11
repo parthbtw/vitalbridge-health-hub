@@ -16,6 +16,7 @@ import { ClinicalReportModal } from '@/components/report/ClinicalReportModal';
 const routeNames: Record<string, string> = {
   '/dashboard': 'Overview',
   '/dashboard/vitals': 'My Vitals',
+  '/dashboard/meds': 'Medications',
   '/dashboard/guardian': 'Guardian AI',
   '/dashboard/integrations': 'Device Integrations',
   '/dashboard/settings': 'Settings',
