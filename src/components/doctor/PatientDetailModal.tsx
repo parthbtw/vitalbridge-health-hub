@@ -16,6 +16,7 @@ import { usePatientHealthLogs } from '@/hooks/useDoctorData';
 import { differenceInYears, format } from 'date-fns';
 import { Activity, Droplets, Heart, Pill, Save, User } from 'lucide-react';
 import type { Tables } from '@/integrations/supabase/types';
+import { calculateDailyScore, getScoreColorClass, getRiskBgClass } from '@/lib/vitalityScore';
 
 type Profile = Tables<'profiles'>;
 type HealthLog = Tables<'health_logs'>;
@@ -47,6 +48,19 @@ export function PatientDetailModal({
 
   if (!patient) return null;
 
+  // Derive live vitals from realtime healthLogs (index 0 = newest)
+  const liveVitals = healthLogs.length > 0 ? healthLogs[0] : patient.latestVitals;
+
+  // Recalculate vitality score from live data
+  const liveScore = calculateDailyScore(healthLogs.length > 0 ? healthLogs : (patient.latestVitals ? [patient.latestVitals] : []));
+
+  // Derive live status
+  const liveStatus: 'Stable' | 'Critical' =
+    (liveVitals && liveVitals.bpm > 100) ||
+    (liveVitals && liveVitals.spo2 !== null && Number(liveVitals.spo2) < 95)
+      ? 'Critical'
+      : patient.status;
+
   const handleSaveNote = () => {
     if (clinicalNote.trim()) {
       onSaveNote(patient.user_id, clinicalNote);
@@ -65,12 +79,12 @@ export function PatientDetailModal({
           <DialogTitle className="flex items-center gap-3">
             <div
               className={`h-3 w-3 rounded-full ${
-                patient.status === 'Critical' ? 'bg-destructive animate-pulse' : 'bg-success'
+                liveStatus === 'Critical' ? 'bg-destructive animate-pulse' : 'bg-success'
               }`}
             />
             <span>Patient Monitor: {patient.full_name || 'Unknown'}</span>
-            <Badge variant={patient.status === 'Critical' ? 'destructive' : 'default'}>
-              {patient.status}
+            <Badge variant={liveStatus === 'Critical' ? 'destructive' : 'default'}>
+              {liveStatus}
             </Badge>
           </DialogTitle>
         </DialogHeader>
@@ -108,12 +122,12 @@ export function PatientDetailModal({
                     </div>
                     <p
                       className={`text-3xl font-bold ${
-                        patient.latestVitals && patient.latestVitals.bpm > 100
+                        liveVitals && liveVitals.bpm > 100
                           ? 'text-destructive'
                           : 'text-success'
                       }`}
                     >
-                      {patient.latestVitals?.bpm || '--'}
+                      {liveVitals?.bpm || '--'}
                       <span className="text-lg font-normal text-muted-foreground ml-1">BPM</span>
                     </p>
                   </div>
@@ -124,12 +138,12 @@ export function PatientDetailModal({
                     </div>
                     <p
                       className={`text-3xl font-bold ${
-                        patient.latestVitals?.spo2 && patient.latestVitals.spo2 < 95
+                        liveVitals?.spo2 && Number(liveVitals.spo2) < 95
                           ? 'text-warning'
                           : 'text-success'
                       }`}
                     >
-                      {patient.latestVitals?.spo2 || '--'}
+                      {liveVitals?.spo2 || '--'}
                       <span className="text-lg font-normal text-muted-foreground ml-1">%</span>
                     </p>
                   </div>
@@ -240,36 +254,34 @@ export function PatientDetailModal({
               </div>
             </div>
 
-            {/* Existing Summary */}
-            {patient.latestSummary && (
-              <div className="rounded-xl border bg-card p-4">
-                <h3 className="text-sm font-medium text-muted-foreground mb-3">
-                  Latest Summary
-                </h3>
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-muted-foreground">Vitality Score</span>
-                    <span className="font-bold">{patient.latestSummary.vitality_score}/100</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-muted-foreground">Risk Level</span>
-                    <Badge
-                      variant={
-                        patient.latestSummary.risk_level === 'High' ? 'destructive' : 'default'
-                      }
-                    >
-                      {patient.latestSummary.risk_level}
-                    </Badge>
-                  </div>
-                  {patient.latestSummary.summary_text && (
-                    <div className="mt-3 pt-3 border-t">
-                      <p className="text-xs text-muted-foreground mb-1">Clinical Notes</p>
-                      <p className="text-sm">{patient.latestSummary.summary_text}</p>
-                    </div>
-                  )}
+            {/* Live Summary — derived from realtime vitals */}
+            <div className="rounded-xl border bg-card p-4">
+              <h3 className="text-sm font-medium text-muted-foreground mb-3">
+                Live Summary
+              </h3>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-muted-foreground">Vitality Score</span>
+                  <span className={`font-bold ${getScoreColorClass(liveScore.riskLevel)}`}>{liveScore.score}/100</span>
                 </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-muted-foreground">Risk Level</span>
+                  <Badge className={getRiskBgClass(liveScore.riskLevel)}>
+                    {liveScore.riskLevel}
+                  </Badge>
+                </div>
+                <div className="mt-3 pt-3 border-t">
+                  <p className="text-xs text-muted-foreground mb-1">Assessment</p>
+                  <p className="text-sm">{liveScore.summaryText}</p>
+                </div>
+                {patient.latestSummary?.summary_text && (
+                  <div className="pt-3 border-t">
+                    <p className="text-xs text-muted-foreground mb-1">Clinical Notes</p>
+                    <p className="text-sm">{patient.latestSummary.summary_text}</p>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
         </div>
       </DialogContent>
