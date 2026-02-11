@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
-import { ChevronRight, LogOut, User, Moon, Sun, FileText } from 'lucide-react';
+import { ChevronRight, LogOut, User, Moon, Sun, FileText, Settings as SettingsIcon } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import {
@@ -69,6 +69,19 @@ export function Header() {
         >
           {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </Button>
+
+        {/* Settings - mobile only */}
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-10 w-10 min-h-[44px] rounded-xl md:hidden"
+          asChild
+        >
+          <Link to="/dashboard/settings">
+            <SettingsIcon className="h-4 w-4" />
+          </Link>
+        </Button>
+
         {/* User menu */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
