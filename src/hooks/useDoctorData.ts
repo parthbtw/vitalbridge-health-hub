@@ -56,21 +56,40 @@ export function useDoctorData() {
     },
   });
 
-  // Set up realtime subscription for health_logs
+  // Set up realtime subscription for health_logs — instant cache injection
   useEffect(() => {
     const channel = supabase
       .channel('doctor-health-logs-realtime')
       .on(
         'postgres_changes',
         {
-          event: '*',
+          event: 'INSERT',
           schema: 'public',
           table: 'health_logs',
         },
-        () => {
-          // Trigger refetch
-          setRealtimeUpdates((prev) => prev + 1);
-          queryClient.invalidateQueries({ queryKey: ['doctor-health-logs'] });
+        (payload) => {
+          const newLog = payload.new as HealthLog;
+          // Immediately prepend to cache — no round-trip
+          queryClient.setQueryData<HealthLog[]>(
+            ['doctor-health-logs', realtimeUpdates],
+            (old) => (old ? [newLog, ...old] : [newLog])
+          );
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'health_logs',
+        },
+        (payload) => {
+          const updated = payload.new as HealthLog;
+          queryClient.setQueryData<HealthLog[]>(
+            ['doctor-health-logs', realtimeUpdates],
+            (old) =>
+              old?.map((log) => (log.id === updated.id ? updated : log)) || []
+          );
         }
       )
       .subscribe();
@@ -78,7 +97,7 @@ export function useDoctorData() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [queryClient]);
+  }, [queryClient, realtimeUpdates]);
 
   // Combine data into patients with vitals
   const patients: PatientWithVitals[] = (profiles || []).map((profile) => {
