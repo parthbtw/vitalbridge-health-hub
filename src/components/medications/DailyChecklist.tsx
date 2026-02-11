@@ -123,11 +123,11 @@ export function DailyChecklist({
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col gap-3">
                     <div className="flex items-center gap-3">
                       <div
                         className={cn(
-                          'flex h-10 w-10 items-center justify-center rounded-full transition-colors',
+                          'flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors',
                           isTaken
                             ? 'bg-success text-success-foreground'
                             : isSkipped
@@ -143,8 +143,8 @@ export function DailyChecklist({
                           <Clock className="h-5 w-5" />
                         )}
                       </div>
-                      <div>
-                        <p className={cn('font-medium', (isTaken || isSkipped) && 'line-through opacity-70')}>
+                      <div className="min-w-0 flex-1">
+                        <p className={cn('font-medium truncate', (isTaken || isSkipped) && 'line-through opacity-70')}>
                           {med.name}
                         </p>
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -153,32 +153,31 @@ export function DailyChecklist({
                           <span>{formatTime(med.time_of_day)}</span>
                         </div>
                       </div>
+                      {(isTaken || isSkipped) && (
+                        <Badge variant={isTaken ? 'default' : 'secondary'} className="shrink-0">
+                          {isTaken ? '✓ Taken' : 'Skipped'}
+                        </Badge>
+                      )}
                     </div>
 
-                    {!isTaken && !isSkipped ? (
+                    {!isTaken && !isSkipped && (
                       <div className="flex gap-2">
                         <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-muted-foreground hover:text-destructive"
+                          variant="outline"
+                          className="flex-1 min-h-[44px] text-muted-foreground hover:text-destructive"
                           onClick={() => onMarkSkipped(med.id)}
                         >
                           <X className="h-4 w-4 mr-1" />
                           Skip
                         </Button>
                         <Button
-                          size="sm"
-                          className="gap-1 bg-success hover:bg-success/90 text-success-foreground"
+                          className="flex-1 min-h-[44px] gap-1 bg-success hover:bg-success/90 text-success-foreground"
                           onClick={() => handleMarkTaken(med.id)}
                         >
                           <Check className="h-4 w-4" />
                           Mark as Taken
                         </Button>
                       </div>
-                    ) : (
-                      <Badge variant={isTaken ? 'default' : 'secondary'}>
-                        {isTaken ? '✓ Taken' : 'Skipped'}
-                      </Badge>
                     )}
                   </div>
                 </div>

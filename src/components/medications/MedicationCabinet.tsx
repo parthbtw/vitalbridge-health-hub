@@ -72,7 +72,7 @@ export function MedicationCabinet({
               <Pill className="h-5 w-5 text-primary" />
               My Medicine Cabinet
             </CardTitle>
-            <Button size="sm" onClick={() => setShowAddForm(true)} className="gap-1.5">
+            <Button size="sm" onClick={() => setShowAddForm(true)} className="gap-1.5 hidden md:inline-flex">
               <Plus className="h-4 w-4" />
               Add Medication
             </Button>
@@ -94,42 +94,44 @@ export function MedicationCabinet({
               {medications.map((med) => (
                 <div
                   key={med.id}
-                  className="flex items-center justify-between rounded-lg border border-border bg-card p-3 hover:bg-accent/50 transition-colors"
+                  className="rounded-lg border border-border bg-card p-3 hover:bg-accent/50 transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                       <Pill className="h-5 w-5" />
                     </div>
-                    <div>
-                      <p className="font-medium text-foreground">{med.name}</p>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-foreground truncate">{med.name}</p>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <span>{med.dosage}</span>
                         <span>•</span>
                         <span>{med.frequency}</span>
                       </div>
                     </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => setEditingMed(med)}
+                      >
+                        <Edit2 className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-destructive hover:text-destructive"
+                        onClick={() => setDeletingId(med.id)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="mt-2 ml-[52px]">
                     <Badge variant="outline" className="gap-1">
                       <Clock className="h-3 w-3" />
                       {formatTime(med.time_of_day)}
                     </Badge>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8"
-                      onClick={() => setEditingMed(med)}
-                    >
-                      <Edit2 className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-destructive hover:text-destructive"
-                      onClick={() => setDeletingId(med.id)}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
                   </div>
                 </div>
               ))}
