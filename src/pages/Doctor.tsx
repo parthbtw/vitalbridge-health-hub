@@ -36,10 +36,15 @@ export default function Doctor() {
   const { setTheme, theme } = useTheme();
   const navigate = useNavigate();
   const { patients, isLoading, addClinicalNote, removePatient } = useDoctorData();
-  const [selectedPatient, setSelectedPatient] = useState<PatientWithVitals | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [isPopulating, setIsPopulating] = useState(false);
 
   useEffect(() => { setTheme('dark'); }, [setTheme]);
+
+  // Derive selectedPatient from live data so it updates in real-time
+  const selectedPatient = selectedUserId
+    ? patients.find((p) => p.user_id === selectedUserId) || null
+    : null;
 
   useEffect(() => {
     if (!loading && (!user || user.email !== 'doctor@demo.com')) {
@@ -150,7 +155,7 @@ export default function Doctor() {
             <>
               {/* Desktop: Table */}
               <div className="hidden md:block">
-                <TriageTable patients={patients} onMonitor={setSelectedPatient} onRemove={handleRemovePatient} isRemoving={removePatient.isPending} />
+                <TriageTable patients={patients} onMonitor={(p) => setSelectedUserId(p.user_id)} onRemove={handleRemovePatient} isRemoving={removePatient.isPending} />
               </div>
               {/* Mobile: Card list */}
               <div className="block md:hidden space-y-3">
@@ -162,7 +167,7 @@ export default function Doctor() {
                   </div>
                 ) : (
                   patients.map((patient) => (
-                    <MobilePatientCard key={patient.id} patient={patient} onMonitor={setSelectedPatient} onRemove={handleRemovePatient} />
+                    <MobilePatientCard key={patient.id} patient={patient} onMonitor={(p) => setSelectedUserId(p.user_id)} onRemove={handleRemovePatient} />
                   ))
                 )}
               </div>
@@ -171,7 +176,7 @@ export default function Doctor() {
         </div>
       </main>
 
-      <PatientDetailModal patient={selectedPatient} open={!!selectedPatient} onClose={() => setSelectedPatient(null)} onSaveNote={handleSaveNote} isSaving={addClinicalNote.isPending} />
+      <PatientDetailModal patient={selectedPatient} open={!!selectedPatient} onClose={() => setSelectedUserId(null)} onSaveNote={handleSaveNote} isSaving={addClinicalNote.isPending} />
     </div>
   );
 }
