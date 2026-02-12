@@ -119,7 +119,7 @@ export default function Guardian() {
               <Button onClick={handleRunDiagnostics} disabled={isThinking || isLoading} size="sm" className="rounded-lg gap-1.5 h-11 min-h-[44px]">
                 <Zap className="h-4 w-4" />
                 <span className="hidden sm:inline">{isThinking ? 'Analyzing...' : 'Run Diagnostics'}</span>
-                <span className="sm:hidden">{isThinking ? '...' : 'Diagnose'}</span>
+                <span className="sm:hidden">{isThinking ? '...' : 'Analyze'}</span>
               </Button>
             </div>
           </CardHeader>
