@@ -26,9 +26,12 @@ export function ThemeProvider({
   storageKey = 'vitalbridge-ui-theme',
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
-  );
+  const [theme, setTheme] = useState<Theme>(() => {
+    const stored = localStorage.getItem(storageKey) as Theme | null;
+    // Never allow 'system' — always resolve to explicit dark/light
+    if (stored === 'system' || !stored) return 'dark';
+    return stored;
+  });
 
   useEffect(() => {
     const root = window.document.documentElement;
