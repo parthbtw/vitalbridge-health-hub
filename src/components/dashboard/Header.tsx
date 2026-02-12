@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
-import { ChevronRight, LogOut, User, Moon, Sun, FileText, Settings as SettingsIcon } from 'lucide-react';
+import { ChevronRight, LogOut, User, FileText, Settings as SettingsIcon } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { useTheme } from '@/components/ThemeProvider';
+// Theme is permanently dark — no toggle needed
 import { ClinicalReportModal } from '@/components/report/ClinicalReportModal';
 const routeNames: Record<string, string> = {
   '/dashboard': 'Overview',
@@ -26,7 +26,6 @@ export function Header() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
-  const { theme, setTheme } = useTheme();
   const [reportOpen, setReportOpen] = useState(false);
 
   const currentRoute = routeNames[location.pathname] || 'Dashboard';
@@ -60,15 +59,8 @@ export function Header() {
           <span className="hidden md:inline text-sm">Export</span>
         </Button>
 
-        {/* Theme toggle */}
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-          className="h-10 w-10 min-h-[44px] rounded-xl"
-        >
-          {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-        </Button>
+
+
 
         {/* Settings - mobile only */}
         <Button
