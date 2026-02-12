@@ -109,11 +109,13 @@ export function useDoctorData() {
     const userSummaries = (summaries || []).filter((s) => s.user_id === profile.user_id);
     const latestSummary = userSummaries[0] || null;
 
-    // Determine status - Critical if BPM > 100 or SpO2 < 95 or High risk
-    const isCritical =
-      (latestVitals && latestVitals.bpm > 100) ||
-      (latestVitals && latestVitals.spo2 && latestVitals.spo2 < 95) ||
-      latestSummary?.risk_level === 'High';
+    // Derive status from live vitals: Stable only if BPM 60-100 AND SpO2 > 95
+    const isStable =
+      latestVitals &&
+      latestVitals.bpm >= 60 &&
+      latestVitals.bpm <= 100 &&
+      (latestVitals.spo2 == null || Number(latestVitals.spo2) > 95);
+    const isCritical = !latestVitals || !isStable;
 
     return {
       ...profile,
